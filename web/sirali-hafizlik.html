@@ -175,6 +175,35 @@ input[type=time]{min-height:44px;padding:0 10px;border:1px solid var(--edge);bor
 .rules{margin:0;padding-left:1.3em}
 .rules li{margin:0 0 9px}
 .rules b{color:var(--hi)}
+.sinif .sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sh span{font-size:14px;color:var(--ink2)}
+.link.sm{min-height:36px;font-size:15px}
+.crow,.stu{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 0;border:0;border-top:1px solid rgba(201,162,78,.15);background:none;text-align:left}
+.stus .stu:first-child{border-top:0}
+.crow>span,.stu>span{flex:1;min-width:0}
+.crow b,.stu b{font:700 19px var(--serif)}
+.crow small,.stu small{display:block;font-size:14px;color:var(--ink2)}
+.crow>i,.stu>i:last-child{font-style:normal;font-size:26px;line-height:1;color:var(--hi)}
+.dot{flex:none;width:11px;height:11px;border-radius:2px;background:var(--c);transform:rotate(45deg)}
+.tag{margin-left:8px;padding:1px 8px;border:1px solid var(--edge);border-radius:999px;font-style:normal;font-size:13px;color:var(--ink2)}
+.code{margin:8px 0 2px;font:700 36px/1.1 var(--serif);letter-spacing:.08em;color:var(--hi)}
+.lnk{overflow-wrap:anywhere}
+.ro{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px dashed var(--edge);border-radius:10px;font-size:14px;color:var(--ink2);white-space:nowrap}
+.ronote{margin:10px 0 0;padding:8px 10px;border:1px dashed var(--brass);border-radius:10px;font-size:15px;color:var(--hi)}
+.dz{margin:12px 0 0;padding-top:10px;border-top:1px dashed rgba(201,162,78,.3);font-size:13px;color:var(--ink2)}
+.back{min-height:44px;margin:0 0 6px;padding:0;border:0;background:none;color:var(--hi);font:700 16px var(--sans)}
+.cls{max-width:760px;margin:0 auto}
+.inp{display:block;width:100%;min-height:46px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;background:#170d07;color:var(--ink);font:500 17px var(--sans)}
+.sheet .lbl{margin:14px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:10px;margin-top:12px}
+.stats span{display:flex;flex-direction:column;font-size:13px;color:var(--ink2)}
+.stats b{font:700 28px/1.1 var(--serif);color:var(--ink)}
+.cz.mini{max-width:none;margin:14px 0 0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.week span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:8px;background:#170d07}
+.week span.on{background:rgba(201,162,78,.16);box-shadow:inset 0 0 0 1px rgba(201,162,78,.45)}
+.week b{font-size:13px;color:var(--ink2)}
+.week em{font:700 20px var(--serif);font-style:normal}
 </style>
 <main id="app"></main>
 <div id="modal"></div>
@@ -204,7 +233,7 @@ const DSH=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const MON=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const ORDER=['YH','H','H2','A','A2','Q'];
 const SN=['Yarı haftalık','Haftalık','2 haftalık','Aylık','2 aylık','3 aylık'];
-const DEF={target:1,days:[3,6],weekly:6,rest:true,mSpread:7,bSpread:7,qPerDay:20,qPause:true,weakLimit:3,inten:[5,4,3],gap:15,mult:2.5,total:604,notif:true,notifInt:true,time:'05:00',mGap:7,bGap:14};
+const DEF={target:1,days:[3,6],weekly:6,revMode:'yok',mSpread:7,bSpread:7,qPerDay:20,mPause:true,weakLimit:3,inten:[5,4,3],gap:15,mult:2.5,total:604,notif:true,notifInt:true,time:'05:00',mGap:7,bGap:14};
 const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayKey=()=>keyOf(new Date());
@@ -225,7 +254,7 @@ const pick=(S,fn)=>Object.keys(S.pages).map(Number).filter(p=>fn(S.pages[p])).so
 const blank=(d,s,sd)=>({d,pr:0,s,sd,due:null,q:null,qa:0,w:0,wk:0,c:0,lr:null,in:null});
 
 function newState(o){
-  const S={v:1,setup:true,start:o.start,set:Object.assign({},DEF,{target:o.target,days:o.days.slice(),weekly:o.weekly,rest:o.rest,inten:DEF.inten.slice()}),pages:{},cyc:{m:-1,b:0,q:0},log:{},ex:null,up:0};
+  const S={v:1,setup:true,start:o.start,set:Object.assign({},DEF,{target:o.target,days:o.days.slice(),weekly:o.weekly,revMode:o.revMode||DEF.revMode,inten:DEF.inten.slice()}),pages:{},cyc:{m:-1,b:0,q:0},log:{},ex:null,up:0};
   const pre=addDays(o.start,-30);
   for(let p=1;p<=o.prior;p++){S.pages[p]=blank(null,3,pre);S.pages[p].pr=1}
   return S;
@@ -325,51 +354,58 @@ function markAhead(S,p,day){
   g.q=null;g.qa=0;g.c++;g.lr=day;logAdd(S,day,1);
   return n.d;
 }
+// Yeni ders ne zaman durur (why): 'aylik' aylık/2 aylık/3 aylık tekrar bitmedi; 'gun' tekrar günü (yeni ders yok); 'sonra' tekrar günü, o günün tekrarları bitmedi.
 function plan(S,day){
   const st=S.set,P=S.pages,wd=dow(day),isRev=st.days.indexOf(wd)>=0,g={YH:[],H:[],H2:[],A:[],A2:[],Q:[]},inten=[];
-  let qLeft=0,done=0,maxP=0;
+  let qLeft=0,mLeft=0,done=0,maxP=0;
   for(const k in P){
     const p=+k,x=P[k];if(p>maxP)maxP=p;if(x.d===day)done++;
     if(x.in){inten.push(p);continue}
     if(x.q)qLeft++;
+    if(x.q||((x.s===3||x.s===4)&&x.due))mLeft++;
     const sd=stageDue(S,x),sD=!!sd&&sd<=day,qD=!!x.q&&x.q<=day;
     if(sD||qD)g[sD?ORDER[x.s]:'Q'].push({p,late:diffDays(sD?sd:x.q,day),q:sD&&qD});
   }
-  for(const t in g)g[t].sort((a,b)=>a.p-b.p);
+  let rev=0;for(const t in g){g[t].sort((a,b)=>a.p-b.p);rev+=g[t].length}
   inten.sort((a,b)=>a-b);
-  const qActive=qLeft>0,paused=(st.rest&&isRev)||(st.qPause&&qActive),extra=S.ex&&S.ex.k===day?S.ex.n:0,want=(paused?0:st.target)+extra,lessons=[];
+  const qActive=qLeft>0,mActive=mLeft>0;
+  const why=st.mPause&&mActive?'aylik':isRev&&st.revMode==='yok'?'gun':isRev&&st.revMode==='sonra'&&rev>0?'sonra':'';
+  const paused=!!why,extra=S.ex&&S.ex.k===day?S.ex.n:0,want=paused?0:st.target+extra,lessons=[];
   for(let p=maxP+1;p<=st.total&&lessons.length<want-done;p++)lessons.push(p);
-  return{g,inten,isRev,isWeekly:isRev&&wd===st.weekly,qActive,qLeft,paused,lessons,maxP,done};
+  return{g,inten,isRev,isWeekly:isRev&&wd===st.weekly,qActive,qLeft,mActive,mLeft,paused,why,lessons,maxP,done,rev};
 }
 function simulate(S0,from,n,now0){
   const S=JSON.parse(JSON.stringify(S0)),out=[];
   for(let i=0;i<n;i++){
     const day=addDays(from,i);processCycles(S,day);for(const k in S.pages)iNorm(S,S.pages[k],day);
-    const P=plan(S,day);let rev=0;for(const t of ORDER)rev+=P.g[t].length;
+    const P=plan(S,day);
     let io=0;for(const p of P.inten)if(iState(S,S.pages[p],day,now0||0).st!=='done')io++;
-    out.push({day,isRev:P.isRev,isWeekly:P.isWeekly,qActive:P.qActive,lessons:P.lessons.length,rev,inten:io,q:P.g.Q.length});
-    for(const p of P.lessons)addPage(S,p,day);
     for(const t of ORDER)for(const x of P.g[t])markGood(S,x.p,day);
+    const L=plan(S,day).lessons;
+    out.push({day,isRev:P.isRev,isWeekly:P.isWeekly,qActive:P.qActive,lessons:L.length,rev:P.rev,inten:io,q:P.g.Q.length});
+    for(const p of L)addPage(S,p,day);
     let now=parseKey(day).getTime()+5*36e5;
     for(const p of P.inten)for(let j=0;j<12&&S.pages[p].in;j++){if(iState(S,S.pages[p],day,now).st==='done')break;iRep(S,p,day,now);now+=36e5}
   }
   return out;
 }
-function makeDemo(today,nowMs){
-  const start=addDays(today,-47),S=newState({prior:6,target:1,days:[3,6],weekly:6,rest:true,start});
-  let seed=20261206;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-  for(let i=0;i<47;i++){
+// Örnek veri: hafızlığın `back` gün önce başladığı, rastgele (ama hep aynı) bir geçmiş. Sınıf tasarımındaki örnek talebeler de bununla üretilir.
+function makeDemo(today,nowMs,o){
+  o=Object.assign({back:47,prior:6,seed:20261206,weak:.11,skip:.1,extra:.12,target:1,inten:true,idle:0},o);
+  const start=addDays(today,-o.back),S=newState({prior:o.prior,target:o.target,days:[3,6],weekly:6,revMode:'yok',start});
+  let seed=o.seed;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<o.back-o.idle;i++){
     const day=addDays(start,i);processCycles(S,day);for(const k in S.pages)iNorm(S,S.pages[k],day);
     const P=plan(S,day);
-    if(rnd()>.1)for(const p of P.lessons)addPage(S,p,day);
-    if(!P.paused&&rnd()<.12){const m=maxPage(S);if(m<S.set.total)addPage(S,m+1,day)}
-    for(const t of ORDER)for(const x of P.g[t])(rnd()<.11?markWeak:markGood)(S,x.p,day);
+    if(rnd()>o.skip)for(const p of P.lessons)addPage(S,p,day);
+    if(!P.paused&&rnd()<o.extra){const m=maxPage(S);if(m<S.set.total)addPage(S,m+1,day)}
+    for(const t of ORDER)for(const x of P.g[t])(rnd()<o.weak?markWeak:markGood)(S,x.p,day);
     let now=parseKey(day).getTime()+5*36e5;
     for(const p of P.inten)for(let j=0;j<12&&S.pages[p].in;j++){if(iState(S,S.pages[p],day,now).st==='done')break;iRep(S,p,day,now);now+=36e5}
   }
   processCycles(S,today);for(const k in S.pages)iNorm(S,S.pages[k],today);
   const g=S.pages[Math.max(1,maxPage(S)-9)];
-  if(g&&!pick(S,x=>x.in&&x.in.k===today).length){g.in={d:2,n:1,t:nowMs-9*6e4,k:today};g.w=0;g.q=null;g.qa=0;g.due=null}
+  if(o.inten&&g&&!pick(S,x=>x.in&&x.in.k===today).length){g.in={d:2,n:1,t:nowMs-9*6e4,k:today};g.w=0;g.q=null;g.qa=0;g.due=null}
   return S;
 }
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
@@ -381,7 +417,7 @@ function sanitize(o){
   const s=o.set,D=DEF,b=(v,d)=>typeof v==='boolean'?v:d;
   let days=Array.isArray(s.days)&&s.days.length===2?s.days.map(x=>ri(x,0,6,-1)):D.days.slice();
   if(days[0]<0||days[1]<0||days[0]===days[1])days=D.days.slice();
-  const set={target:ri(s.target,1,20,D.target),days,weekly:days.indexOf(+s.weekly)>=0?+s.weekly:days[1],rest:b(s.rest,D.rest),mSpread:ri(s.mSpread,1,28,D.mSpread),bSpread:ri(s.bSpread,1,28,D.bSpread),qPerDay:ri(s.qPerDay,1,60,D.qPerDay),qPause:b(s.qPause,D.qPause),weakLimit:ri(s.weakLimit,1,9,D.weakLimit),inten:Array.isArray(s.inten)&&s.inten.length===3?s.inten.map(x=>ri(x,1,10,3)):D.inten.slice(),gap:nm(s.gap,5,120,D.gap),mult:nm(s.mult,1,5,D.mult),total:s.total===600?600:604,notif:b(s.notif,D.notif),notifInt:b(s.notifInt,D.notifInt),time:typeof s.time==='string'&&/^\d{2}:\d{2}$/.test(s.time)?s.time:D.time,mGap:ri(s.mGap,0,60,D.mGap),bGap:ri(s.bGap,0,90,D.bGap)};
+  const set={target:ri(s.target,1,20,D.target),days,weekly:days.indexOf(+s.weekly)>=0?+s.weekly:days[1],revMode:['yok','sonra','var'].includes(s.revMode)?s.revMode:typeof s.rest==='boolean'?(s.rest?'yok':'var'):D.revMode,mSpread:ri(s.mSpread,1,28,D.mSpread),bSpread:ri(s.bSpread,1,28,D.bSpread),qPerDay:ri(s.qPerDay,1,60,D.qPerDay),mPause:b(s.mPause,b(s.qPause,D.mPause)),weakLimit:ri(s.weakLimit,1,9,D.weakLimit),inten:Array.isArray(s.inten)&&s.inten.length===3?s.inten.map(x=>ri(x,1,10,3)):D.inten.slice(),gap:nm(s.gap,5,120,D.gap),mult:nm(s.mult,1,5,D.mult),total:s.total===600?600:604,notif:b(s.notif,D.notif),notifInt:b(s.notifInt,D.notifInt),time:typeof s.time==='string'&&/^\d{2}:\d{2}$/.test(s.time)?s.time:D.time,mGap:ri(s.mGap,0,60,D.mGap),bGap:ri(s.bGap,0,90,D.bGap)};
   const S={v:1,setup:true,start:o.start,set,pages:{},cyc:{m:-1,b:0,q:0},log:{},ex:null,up:nm(o.up,0,1e15,0)};
   for(const k in o.pages){
     const p=+k,g=o.pages[k];
@@ -402,11 +438,17 @@ const app=$('#app'),modal=$('#modal'),toastEl=$('#toast'),tabs=$('#tabs');
 const LS='sirali-hafizlik:v1',ZK={w:1,wk:1,c:1,qa:1,pr:1};
 const rpl=(k,v)=>v===null||(v===0&&ZK[k])?undefined:v;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const defOb=()=>({prior:0,target:1,days:[3,6],weekly:6,rest:true});
+const defOb=()=>({prior:0,target:1,days:[3,6],weekly:6,revMode:'yok'});
+const REV=[['yok','Verme'],['sonra','Tekrarlar bitince ver'],['var','Her zaman ver']];
+const REVH={yok:'Önerilen: bu iki gün yalnızca tekrara ayrılır.',sonra:'O günün tekrarları bitince yeni ders açılır.',var:'Tekrar günlerinde de her günkü gibi yeni ders verilir.'};
+const revChips=(m,act)=>REV.map(([k,l])=>`<button class=chip data-act=${act} data-k=${k} aria-pressed=${m===k}>${l}</button>`).join('');
+const WHYT={aylik:'Aylık tekrarlar bitene kadar yeni ders yok.',gun:'Bugün tekrar günü, yeni ders yok.',sonra:'Bugünün tekrarları bitince yeni ders açılır.'};
+const WHY={aylik:'Aylık tekrarlar bitene kadar yeni ders yok. Tekrarları öne alırsan erken biter.',gun:'Bugün tekrar günü, yeni ders yok.',sonra:'Bugünün tekrarları bitince yeni ders açılır.'};
 let S=null,demo=false,view='bugun',aheadOpen=false,undo=[],ob=defOb(),T=todayKey(),dbRef=null,dbBusy=false,dbAgain=false,saveT=0,notifT=0,timers=[],AC=null,cloud=false,later=null;
 const STAR='<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="M0-24L7-17 17-17 17-7 24 0 17 7 17 17 7 17 0 24-7 17-17 17-17 7-24 0-17-7-17-17-7-17Z" fill="url(#sd)" stroke="#c9a24e" stroke-width="1.5"/><path d="M0-13L3.8-9.2 9.2-9.2 9.2-3.8 13 0 9.2 3.8 9.2 9.2 3.8 9.2 0 13-3.8 9.2-9.2 9.2-9.2 3.8-13 0-9.2-3.8-9.2-9.2-3.8-9.2Z" fill="#3b2415" stroke="#c9a24e"/></svg>';
 
-const plabel=p=>{const t=S?S.set.total:604,c=cuzOf(p,t);return p===1?'Fâtiha, 1. cüz':c+'. cüz, '+(p-cuzStart(c,t)+1)+'. sayfa'};
+const plabelT=(p,t)=>{const c=cuzOf(p,t);return p===1?'Fâtiha, 1. cüz':c+'. cüz, '+(p-cuzStart(c,t)+1)+'. sayfa'};
+const plabel=p=>plabelT(p,S?S.set.total:604);
 const fDate=k=>{const d=parseKey(k);return d.getDate()+' '+MON[d.getMonth()]+' '+DAYS[d.getDay()]};
 const fLong=k=>{const d=parseKey(k);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+', '+DAYS[d.getDay()]};
 const fMin=m=>{m=Math.max(1,Math.round(m));return m<60?m+' dk':Math.floor(m/60)+' sa'+(m%60?' '+m%60+' dk':'')};
@@ -455,8 +497,8 @@ function render(){
   if(S&&tidy())save(true);
   hdr();tabs.hidden=!S;
   if(!S){app.innerHTML=vOb();return}
-  for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.k===view?'page':'false');
-  app.innerHTML=(demo?'<div class=demo><span>Örnek veriler: 47 günlük bir hafızlık. Değişiklikler kaydedilmez.</span><button class=btn2 data-act=demo-exit>Kendi hafızlığıma başla</button></div>':'')+(view==='sayfalar'?vPages():view==='plan'?vPlan():view==='ayarlar'?vSet():vToday());
+  const tv=view==='sinif'||view==='talebe'?'bugun':view;for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.k===tv?'page':'false');
+  app.innerHTML=(demo?'<div class=demo><span>Örnek veriler: 47 günlük bir hafızlık. Değişiklikler kaydedilmez.</span><button class=btn2 data-act=demo-exit>Kendi hafızlığıma başla</button></div>':'')+(view==='sinif'?vClass():view==='talebe'?vStu():view==='sayfalar'?vPages():view==='plan'?vPlan():view==='ayarlar'?vSet():vToday());
 }
 function hdr(){
   $('#hdDate').textContent=fLong(T);
@@ -473,7 +515,7 @@ function obHint(){
   if(!p)return 'Ezberin yoksa 0 bırak; ilk dersin 1. sayfa, Fâtiha.';
   if(p>=604)return 'Bütün mushaf ezberde; uygulama yalnızca tekrarları planlar.';
   const c=cuzOf(p,604);
-  return `Son ezberin ${c}. cüzün ${p-cuzStart(c,604)+1}. sayfası, yeni ders ${p+1}. sayfadan başlar. Önceki ezberin ilk hafta bölünerek tekrar edilir, sonra 2 aylık ve 3 aylık tekrarlara katılır.`;
+  return `Son ezberin ${c}. cüzün ${p-cuzStart(c,604)+1}. sayfası, yeni ders ${p+1}. sayfadan başlar. Önceki ezberin ilk hafta bölünerek tekrar edilir; bu aylık tekrar sayılır, bitene kadar yeni ders verilmez (öne alırsan erken biter). Sonra 2 aylık ve 3 aylık tekrarlara katılır.`;
 }
 function gapHint(d){const g=(d[1]-d[0]+7)%7,a=Math.min(g,7-g);return `Aralar ${a} ve ${7-a} gün.`+(a<3?' Yarı haftalık için 3 ve 4 gün önerilir.':'')}
 const dayChips=(o,act)=>[1,2,3,4,5,6,0].map(d=>`<button class=chip data-act=${act} data-d=${d} aria-pressed=${o.days.includes(d)}>${DSH[d]}</button>`).join('');
@@ -488,7 +530,7 @@ function vOb(){
 <div class=fld><span class=lbl>Günde kaç sayfa ezberleyeceksin?</span><div class=stp><button data-act=ob-dec data-k=target aria-label=Azalt>−</button><output>${o.target} sayfa</output><button data-act=ob-inc data-k=target aria-label=Artır>+</button></div><p class=hint>Hedeften fazlasını istediğin gün ekleyebilirsin.</p></div>
 <div class=fld><span class=lbl>Yarı haftalık tekrar günleri</span><div class=days>${dayChips(o,'ob-day')}</div><p class=hint>${gapHint(o.days)} Yeni seçtiğin gün, haftalık olmayan günün yerine geçer.</p></div>
 <div class=fld><span class=lbl>Haftalık tekrar hangi gün olsun?</span><div class=chips>${wChips(o,'ob-wday')}</div><p class=hint>2 haftalık tekrar da bu gündedir.</p></div>
-<button class=setrow data-act=ob-tgl role=switch aria-checked=${o.rest}><span>Tekrar günlerinde yeni ders verme<small>Önerilen: bu iki gün yalnızca tekrara ayrılır.</small></span><i class="tgl${o.rest?' on':''}" aria-hidden=true><b></b></i></button>
+<div class=fld><span class=lbl>Tekrar günlerinde yeni ders</span><div class=chips>${revChips(o.revMode,'ob-rev')}</div><p class=hint>${REVH[o.revMode]}</p></div>
 <div class=obgo><button class="btn big" data-act=ob-start>Başla</button><button class=link data-act=demo>Önce örnek verilerle göz at</button></div>
 </section>`;
 }
@@ -498,27 +540,28 @@ function vToday(){
   let rev=0;for(const x of ORDER)rev+=P.g[x].length;
   const II=P.inten.map(p=>({p,g:S.pages[p],s:iState(S,S.pages[p],T,now)})),iOpen=II.filter(x=>x.s.st!=='done').length;
   const f=simulate(S,T,8,now),sm=parts({lessons:P.lessons.length,rev,inten:iOpen}),allDone=!sm.length;
-  let h=`<section class="panel day"><h2>${kind(P)}</h2><p>${allDone?'Bugün bekleyen iş kalmadı.':'Bugün: '+sm.join(' · ')}${P.qActive?' · 3 aylık tekrarda kalan '+P.qLeft+' sayfa':''}</p></section>`;
+  let h=`<section class="panel day"><h2>${kind(P)}</h2><p>${allDone?'Bugün bekleyen iş kalmadı.':'Bugün: '+sm.join(' · ')}${P.mActive?' · aylık tekrarlarda kalan '+P.mLeft+' sayfa':''}</p>${RO()?`<p class=ronote>Ders kontrolü hocanda (${esc(joinedCls().teacher)}): ezber ve tekrarlarını hocan işaretler, sen takip edersin.</p>`:''}</section>`;
   if(allDone){const pt=parts(f[1]);h+=`<section class="panel fin">${STAR}<div><h3>Bugünün vazifesi tamam</h3><p>Yarın ${esc(kind(f[1]).toLocaleLowerCase('tr'))}${pt.length?': '+pt.join(', '):''}.</p></div></section>`}
   // Yeni ders: hedefi aşan dersler "fazladan" işaretlenir; eklenen fazladan ders henüz ezberlenmediyse kaldırılabilir.
   const base=P.paused?0:S.set.target,pendExtra=Math.max(0,P.lessons.length-Math.max(0,base-P.done));
   let L;
   if(P.maxP>=t)L='<p class=note>Bütün sayfalar ezberde. Tekrarlar devam ediyor.</p>';
-  else if(P.lessons.length)L='<ul class=list>'+P.lessons.map((p,i)=>`<li class=row><div class=pg><b>${p}</b><small>${esc(plabel(p))}${P.done+i>=base?' · fazladan':''}</small></div><div class=acts>${i?'<button class=btn disabled>Sırada</button>':`<button class=btn data-act=learn data-p=${p}>Ezberledim</button>`}</div></li>`).join('')+'</ul>';
-  else L=`<p class=note>${P.paused?(S.set.qPause&&P.qActive?'3 aylık tekrar bitene kadar yeni ders yok.':'Bugün tekrar günü, yeni ders yok.'):'Bugünün dersi tamam.'}</p>`;
+  else if(P.lessons.length)L='<ul class=list>'+P.lessons.map((p,i)=>`<li class=row><div class=pg><b>${p}</b><small>${esc(plabel(p))}${P.done+i>=base?' · fazladan':''}</small></div><div class=acts>${i?'<button class=btn disabled>Sırada</button>':RO()?ROTAG:`<button class=btn data-act=learn data-p=${p}>Ezberledim</button>`}</div></li>`).join('')+'</ul>';
+  else L=`<p class=note>${P.paused?(RO()?WHYT:WHY)[P.why]:'Bugünün dersi tamam.'}</p>`;
   const dn=pick(S,g=>g.d===T);
-  if(dn.length)L+='<p class=sub>Bugün ezberlenen</p><ul class=list>'+dn.map(p=>`<li class=row><div class=pg><b>${p}</b><small>${esc(plabel(p))}</small></div><div class=acts>${p===P.maxP?`<button class=btn2 data-act=unlearn data-p=${p}>Ezberi geri al</button>`:''}</div></li>`).join('')+'</ul>';
-  if(P.maxP<t)L+=`<div class=adds><button class=add data-act=extra>+ Fazladan ders ekle</button>${pendExtra?'<button class=add data-act=extra-del>− Fazladan dersi kaldır</button>':''}</div>`;
+  if(dn.length)L+='<p class=sub>Bugün ezberlenen</p><ul class=list>'+dn.map(p=>`<li class=row><div class=pg><b>${p}</b><small>${esc(plabel(p))}</small></div><div class=acts>${p===P.maxP&&!RO()?`<button class=btn2 data-act=unlearn data-p=${p}>Ezberi geri al</button>`:''}</div></li>`).join('')+'</ul>';
+  if(P.maxP<t&&!P.paused&&!RO())L+=`<div class=adds><button class=add data-act=extra>+ Fazladan ders ekle</button>${pendExtra?'<button class=add data-act=extra-del>− Fazladan dersi kaldır</button>':''}</div>`;
   h+=`<section class=panel><h3>Yeni ders</h3>${L}</section>`;
   // Tekrar: bugünün listesi; altında önümüzdeki 7 günün tekrarını öne alma.
   let R=rev?ORDER.filter(x=>P.g[x].length).map(x=>grp(x,P.g[x])).join(''):allDone?'':`<p class=note>${esc(nextRev())}</p>`;
-  if(aheadOpen){
+  if(aheadOpen&&!RO()){
     const A=ahead(S,T,7),days=[...new Set(A.map(x=>x.d))];
     R+=`<p class=sub>Fazladan tekrar</p><p class=gd>Önümüzdeki günlerin tekrarını bugün yapabilirsin; yaptığın sayfa o günün listesinden düşer.</p>`+(A.length?days.map(d=>{const L2=A.filter(x=>x.d===d);return `<div class=grp style="--c:var(--brass)"><div class=gh><i></i><b>${fDate(d)}</b><span>${L2.length} sayfa</span></div><ul class=list>${L2.map(x=>`<li class=row><div class=pg><b>${x.p}</b><small>${esc(plabel(x.p))} · ${SN[ORDER.indexOf(x.t)]}</small></div><div class=acts><button class=ok data-act=good-ahead data-p=${x.p}>Sağlam</button><button class=ng data-act=weak data-p=${x.p}>Zayıf</button></div></li>`).join('')}</ul></div>`}).join(''):'<p class=note>Önümüzdeki 7 günde öne alınacak tekrar yok.</p>');
   }
-  R+=`<div class=adds><button class=add data-act=ahead aria-expanded=${aheadOpen}>${aheadOpen?'Fazladan tekrarı kapat':'+ Fazladan tekrar yap'}</button></div>`;
-  h+=`<section class=panel><h3>Tekrar</h3>${R}</section>`;
+  if(!RO())R+=`<div class=adds><button class=add data-act=ahead aria-expanded=${aheadOpen}>${aheadOpen?'Fazladan tekrarı kapat':'+ Fazladan tekrar yap'}</button></div>`;
+  if(R)h+=`<section class=panel><h3>Tekrar</h3>${R}</section>`;
   if(II.length)h+=`<section class=panel><h3>Yoğun tekrar</h3><p class=gd>${S.set.inten.join(', ')} okuma; ilk ara ${fMin(S.set.gap)}, sonra her ara bir öncekinin ${dec(S.set.mult)} katı.</p><ul class=list>${II.map(intRow).join('')}</ul></section>`;
+  h+=vClassPanel();
   return `<div class=today><div>${h}</div><aside><section class=panel><h3>Önümüzdeki günler</h3>${fcList(f.slice(1))}</section></aside></div>`;
 }
 const DESC={YH:'Yeni ezberler ve başa dönen zayıf sayfalar',H:'Yarı haftalık tekrarı geçen sayfalar',H2:'Haftalık tekrarı geçen sayfalar'};
@@ -526,7 +569,7 @@ function grp(x,L){
   const s=S.set,d=x==='A'?'2 haftalık tekrarı geçenler, ayın başında '+s.mSpread+' güne bölündü':x==='A2'?'Aylık tekrarı geçenler, ayın başında '+s.bSpread+' güne bölündü':x==='Q'?'Bütün ezber sırayla, günde '+s.qPerDay+' sayfa':DESC[x];
   return `<div class=grp style="--c:var(--${x})"><div class=gh><i></i><b>${SN[ORDER.indexOf(x)]}</b><span>${L.length} sayfa</span></div><p class=gd>${d}</p><ul class=list>${L.map(revRow).join('')}</ul></div>`;
 }
-function revRow(x){return `<li class=row><div class=pg><b>${x.p}</b><small>${esc(plabel(x.p))}${x.late>0?` · <em>${x.late} gün gecikti</em>`:''}${x.q?' · 3 aylıkla birlikte':''}</small></div><div class=acts><button class=ok data-act=good data-p=${x.p}>Sağlam</button><button class=ng data-act=weak data-p=${x.p}>Zayıf</button></div></li>`}
+function revRow(x){return `<li class=row><div class=pg><b>${x.p}</b><small>${esc(plabel(x.p))}${x.late>0?` · <em>${x.late} gün gecikti</em>`:''}${x.q?' · 3 aylıkla birlikte':''}</small></div><div class=acts>${RO()?ROTAG:`<button class=ok data-act=good data-p=${x.p}>Sağlam</button><button class=ng data-act=weak data-p=${x.p}>Zayıf</button>`}</div></li>`}
 function intRow(x){
   const I=x.g.in,need=x.s.need,dots=Array.from({length:need},(_,i)=>`<i${i<I.n?' class=f':''}></i>`).join('');
   let info,btn;
@@ -566,25 +609,187 @@ function openPage(p){
   if(!g){openSheet(`<h3>${p}. sayfa</h3><p class=gd>${esc(plabel(p))}</p><p>Bu sayfa henüz ezberlenmedi.${m<S.set.total?' Sıradaki dersin '+(m+1)+'. sayfa.':''}</p><div class=sa><button class=btn data-act=close>Kapat</button></div>`);return}
   const due=g.in?null:(stageDue(S,g)||g.q||nextFor(g));
   const rows=[['Aşama',g.in?`Yoğun tekrar, ${g.in.d}. gün (${g.in.n}/${S.set.inten[g.in.d-1]})`:g.s<5?SN[g.s]+' tekrarını bekliyor':'3 aylık tekrarda, son aşama'],['Sonraki tekrar',g.in?'Yoğun tekrar bitince yarı haftalık':fDate(due)+', '+rel(due)],['Ezber',g.pr?'Uygulamadan önce':g.d?fDate(g.d):'—'],['Son tekrar',g.lr?fDate(g.lr):'—'],['Tekrar sayısı',String(g.c)],['Zayıf',g.wk?g.wk+' kez, şu an '+g.w+'/'+S.set.weakLimit:'hiç']];
-  openSheet(`<h3>${p}. sayfa</h3><p class=gd>${esc(plabel(p))}</p><dl class=dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><div class=sa>${g.in?'':`<button class=ng data-act=p-weak data-p=${p}>Zayıf işaretle</button><button class=btn2 data-act=p-inten data-p=${p}>Yoğun tekrara al</button>`}${p===m?`<button class=ng data-act=p-del data-p=${p}>Ezberi geri al</button>`:''}<button class=btn data-act=close>Kapat</button></div>`);
+  openSheet(`<h3>${p}. sayfa</h3><p class=gd>${esc(plabel(p))}</p><dl class=dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><div class=sa>${g.in||RO()?'':`<button class=ng data-act=p-weak data-p=${p}>Zayıf işaretle</button><button class=btn2 data-act=p-inten data-p=${p}>Yoğun tekrara al</button>`}${p===m&&!RO()?`<button class=ng data-act=p-del data-p=${p}>Ezberi geri al</button>`:''}<button class=btn data-act=close>Kapat</button></div>`);
 }
 
 function vPlan(){
   const s=S.set,c=S.cyc,f=simulate(S,T,14,Date.now()),wd=DAYS[s.weekly],od=DAYS[s.days.find(d=>d!==s.weekly)];
-  const cyc=[['Aylık',cDate(S,'m',c.m+1),(c.m+1)%3?'2 haftalık tekrarı geçenler '+s.mSpread+' güne bölünür':'3 aylık tekrarla aynı gün, ona katılır'],['2 aylık',cDate(S,'b',c.b+1),(c.b+1)%3?'Aylık tekrarı geçenler '+s.bSpread+' güne bölünür':'3 aylık tekrarla aynı gün, ona katılır'],['3 aylık',cDate(S,'q',c.q+1),'Bütün ezber, günde '+s.qPerDay+' sayfa'+(s.qPause?'; bitene kadar yeni ders yok':'')]];
+  const cyc=[['Aylık',cDate(S,'m',c.m+1),(c.m+1)%3?'2 haftalık tekrarı geçenler '+s.mSpread+' güne bölünür':'3 aylık tekrarla aynı gün, ona katılır'],['2 aylık',cDate(S,'b',c.b+1),(c.b+1)%3?'Aylık tekrarı geçenler '+s.bSpread+' güne bölünür':'3 aylık tekrarla aynı gün, ona katılır'],['3 aylık',cDate(S,'q',c.q+1),'Bütün ezber, günde '+s.qPerDay+' sayfa']];
   const rules=[
-    `<b>Yarı haftalık:</b> ${od} ve ${wd} günleri, son tekrar gününden beri ezberlenen sayfalar.`,
+    `<b>Yarı haftalık:</b> ${od} ve ${wd} günleri, son tekrar gününden beri ezberlenen sayfalar. ${{yok:'Bu iki günde yeni ders verilmez.',sonra:'Bu iki günde yeni ders, tekrarlar bitince açılır.',var:'Bu iki günde de yeni ders verilir.'}[s.revMode]}`,
     `<b>Haftalık:</b> ${wd} günü, yarı haftalık tekrarı geçen sayfalar. Böylece son 7 günün bütün ezberi okunur.`,
     `<b>2 haftalık:</b> yine ${wd} günü, bir önceki haftanın ezberi de eklenir.`,
     `<b>Aylık:</b> her ayın 1'inde başlar; 2 haftalık tekrarı geçen sayfalar ${s.mSpread} güne bölünür.`,
     `<b>2 aylık:</b> iki ayda bir, ayın 1'inde başlar; aylık tekrarı geçenler ${s.bSpread} güne bölünür.`,
-    `<b>3 aylık:</b> üç ayda bir, ayın 1'inde bütün ezber baştan sona okunur, günde ${s.qPerDay} sayfa${s.qPause?'; bitince yeni derslere devam edilir':''}. Hafızlık bitene kadar sürer.`,
+    `<b>3 aylık:</b> üç ayda bir, ayın 1'inde bütün ezber baştan sona okunur, günde ${s.qPerDay} sayfa. Hafızlık bitene kadar sürer.`,
+    s.mPause?`<b>Aylık tekrarlarda yeni ders:</b> aylık, 2 aylık ve 3 aylık tekrar bitene kadar yeni ders verilmez. Tekrarları öne alırsan erken biter.`:`<b>Aylık tekrarlarda yeni ders:</b> aylık tekrarlar sürerken de yeni ders verilir.`,
     `<b>Zayıf sayfa:</b> sonraki aşamaya geçmez, yarı haftalığa döner. ${s.weakLimit}. dönüşte 3 gün yoğun tekrara girer: ${s.inten.join(', ')} okuma; ilk ara ${fMin(s.gap)}, sonra her ara bir öncekinin ${dec(s.mult)} katı.`,
     `<b>Fazladan:</b> hedeften fazla ders eklenebilir. Önümüzdeki 7 günün tekrarı da bugün yapılabilir; yapılan sayfa o günün listesinden düşer ve takvimi o gün tekrar edilmiş gibi sürer.`
   ];
   return `<div class=plan><div><section class=panel><h3>Sıradaki büyük tekrarlar</h3><ul class="list cyc">${cyc.map(r=>`<li><b>${r[0]}</b><span>${fDate(r[1])} · ${rel(r[1])}</span><small>${esc(r[2])}</small></li>`).join('')}</ul></section><section class=panel><h3>Tekrar düzeni</h3><ol class=rules>${rules.map(x=>'<li>'+x+'</li>').join('')}</ol></section></div><div><section class=panel><h3>14 günlük plan</h3><p class=gd>Her ders ve tekrarın zamanında yapılıp sağlam geçtiği varsayılarak hesaplanır.</p>${fcList(f)}</section></div></div>`;
 }
 
+/* ===== Sınıf: TASARIM ÖNİZLEMESİ =====
+   Henüz sunucu yok: hesap, sınıf ve talebe bilgileri yalnızca bu telefonda (CLK) durur.
+   Sunucu seçilince aynı ekranlar gerçek hesap ve sınıf verisine bağlanacak. */
+const CLK='sirali-hafizlik:sinif-tasarim',CODEABC='ACDEFHJKLMNPRTUVWXY34679',LINK='https://samirizaarpaci-prog.github.io/sirali-hafizlik/#katil-';
+const SAMPLE={KURS26:{name:"Kur'an Kursu (örnek)",teacher:'Ahmet Hoca',ctl:'hoca'},GRUP26:{name:'Hafızlık Grubu (örnek)',teacher:'Mustafa Hoca',ctl:'talebe'}};
+const ROTAG='<span class=ro>Hocan işaretler</span>';
+let CL={v:1,acc:null,on:false,cls:[],joined:null},cundo=[],cform={},curCls=null,curStu=null,pendJoin=null;
+const rid=()=>Math.random().toString(36).slice(2,10);
+const newCode=()=>Array.from({length:6},()=>CODEABC[Math.floor(Math.random()*CODEABC.length)]).join('');
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+function clClean(o){
+  if(!o||typeof o!=='object')return null;
+  const C={v:1,acc:null,on:!!o.on,cls:[],joined:null};
+  if(o.acc&&typeof o.acc==='object'&&str(o.acc.login,60))C.acc={id:str(o.acc.id,20)||rid(),name:str(o.acc.name,40)||'Hoca',login:str(o.acc.login,60)};
+  if(!C.acc)C.on=false;
+  if(Array.isArray(o.cls))for(const c of o.cls){
+    if(!c||typeof c!=='object')continue;
+    const st=[];if(Array.isArray(c.st))for(const x of c.st){const S2=x&&sanitize(x.S);if(S2){S2.lf=x.S.lf&&dt(x.S.lf.k)&&typeof x.S.lf.p==='object'?{k:x.S.lf.k,p:Object.fromEntries(Object.entries(x.S.lf.p).filter(([k,v])=>/^\d+$/.test(k)).map(([k,v])=>[k,ri(v,0,99,0)]))}:null;st.push({id:str(x.id,20)||rid(),name:str(x.name,40)||'Talebe',acc:!!x.acc,joined:dt(x.joined)||S2.start,S:S2})}}
+    C.cls.push({id:str(c.id,20)||rid(),name:str(c.name,40)||'Sınıf',code:/^[A-Z0-9]{4,8}$/.test(c.code)?c.code:newCode(),ctl:c.ctl==='talebe'?'talebe':'hoca',sample:!!c.sample,st});
+  }
+  if(o.joined&&SAMPLE[o.joined.code])C.joined={code:o.joined.code};
+  return C;
+}
+function clLoad(){let o=null;try{o=JSON.parse(localStorage.getItem(CLK)||'null')}catch(e){}CL=clClean(o)||{v:1,acc:null,on:false,cls:[],joined:null}}
+function csave(){try{localStorage.setItem(CLK,JSON.stringify(CL,rpl))}catch(e){}}
+const ckeep=()=>{cundo.push(JSON.stringify(CL,rpl));if(cundo.length>15)cundo.shift()};
+const signed=()=>!!(CL.on&&CL.acc);
+const joinedCls=()=>signed()&&CL.joined?Object.assign({code:CL.joined.code},SAMPLE[CL.joined.code]):null;
+const RO=()=>{const j=joinedCls();return !!(j&&j.ctl==='hoca')};
+const roStop=()=>{if(!RO())return false;toast('Ders kontrolü hocanda; işaretlemeyi hocan yapar.');return true};
+const findCls=id=>CL.cls.find(c=>c.id===id);
+const canMark=(c,st)=>!st.acc||c.ctl==='hoca';
+const ago=k=>{const n=diffDays(k,T);return n<=0?'bugün':n===1?'dün':n+' gün önce'};
+function stuSum(st){
+  const S2=st.S;processCycles(S2,T);for(const k in S2.pages)iNorm(S2,S2.pages[k],T);
+  const P=plan(S2,T),L=S2.log[T]||[0,0,0,0],act=Object.keys(S2.log).filter(k=>S2.log[k].some(Boolean)).sort();
+  return{P,mem:Object.keys(S2.pages).length,m:P.maxP,lessons:P.lessons.length,done:P.done,rev:P.rev,revDone:L[1]+L[2],weak:pick(S2,g=>g.w>0).length,inten:P.inten.length,last:act.length?act[act.length-1]:null};
+}
+const stuLine=x=>[x.lessons?x.lessons+' ders bekliyor':x.done?'ders tamam':'ders yok',x.rev?x.rev+' tekrar bekliyor':x.revDone?'tekrar tamam':'tekrar yok'].join(' · ');
+const stuMood=x=>x.last&&diffDays(x.last,T)>=3?'weak':x.lessons||x.rev?'H2':'YH';
+function sampleClass(){
+  const now=Date.now(),mk=(name,acc,o)=>({id:rid(),name,acc,joined:addDays(T,-o.back),S:makeDemo(T,now,o)});
+  return{id:rid(),name:'Sabah Hafızlık Grubu (örnek)',code:newCode(),ctl:'hoca',sample:true,st:[
+    mk('Yusuf',true,{back:40,prior:0,seed:11,weak:.07,inten:false}),
+    mk('Ömer',true,{back:30,prior:12,seed:23,weak:.2,inten:true,idle:3}),
+    mk('Hamza',false,{back:24,prior:20,seed:37,weak:.1,inten:false}),
+    mk('Bilal',true,{back:6,prior:0,seed:5,weak:0,inten:false})]};
+}
+const DZ='<p class=dz>Tasarım önizlemesi: sınıflar henüz sunucuya bağlı değil; hesap ve sınıf bilgileri yalnızca bu telefonda durur.</p>';
+function vClassPanel(){
+  if(!signed())return `<section class="panel sinif"><h3>Sınıf</h3><p class=gd>Hocanla ya da talebelerinle aynı sınıfta olun. Talebeler sınıfa kodla ya da linkle katılır; hoca herkesin ezber ve tekrarını buradan takip eder.</p><div class=adds><button class=btn data-act=c-signup>Hesap aç</button><button class=btn2 data-act=c-login>Giriş yap</button></div>${DZ}</section>`;
+  const j=joinedCls();let h='';
+  for(const c of CL.cls){const sm=c.st.map(stuSum),w=sm.filter(x=>x.lessons||x.rev).length;h+=`<button class=crow data-act=c-open data-k=${esc(c.id)}><span><b>${esc(c.name)}</b><small>${c.st.length} talebe · ${c.ctl==='hoca'?'hoca işaretler':'talebe işaretler'}${c.st.length?' · '+(w?w+' talebenin işi bekliyor':'bugün herkes tamam'):''}</small></span><i aria-hidden=true>›</i></button>`}
+  if(j)h+=`<div class=crow><span><b>${esc(j.name)}</b><small>Katıldığın sınıf · ${esc(j.teacher)} · ${j.ctl==='hoca'?'ders kontrolü hocanda':'ders kontrolü sende, hocan takip ediyor'}</small></span><button class=btn2 data-act=c-leave>Ayrıl</button></div>`;
+  if(!h)h='<p class=note>Henüz sınıfın yok. Hocaysan sınıf oluştur; talebeysen hocanın verdiği kodla katıl.</p>';
+  return `<section class="panel sinif"><div class=sh><h3>Sınıf</h3><span>${esc(CL.acc.name)} · <button class=link data-act=c-logout>Çıkış</button></span></div>${h}<div class=adds><button class=add data-act=c-new>+ Sınıf oluştur</button>${j?'':'<button class=add data-act=c-join>Sınıfa katıl</button>'}</div>${CL.cls.some(c=>c.sample)?'':'<button class="link sm" data-act=c-sample>Tasarımı görmek için örnek sınıf ekle</button>'}${DZ}</section>`;
+}
+function vClass(){
+  const c=findCls(curCls);if(!c){view='bugun';return vToday()}
+  const rows=c.st.map(st=>{const x=stuSum(st),t=st.S.set.total;return `<button class=stu data-act=c-stu data-k=${esc(st.id)}><i class=dot style="--c:var(--${stuMood(x)})"></i><span><b>${esc(st.name)}</b>${st.acc?'':'<em class=tag>hesapsız</em>'}<small>${x.mem} sayfa ezberde · ${cuzOf(Math.min(t,x.m+1),t)}. cüzde${x.weak?' · '+x.weak+' zayıf':''}</small><small>Bugün ${stuLine(x)}${x.last?' · son çalışma '+ago(x.last):''}</small></span><i aria-hidden=true>›</i></button>`}).join('');
+  return `<div class=cls>
+<button class=back data-act=tab data-k=bugun>‹ Bugün</button>
+<section class=panel><h2>${esc(c.name)}</h2><p class=gd>Hocası ${esc(CL.acc.name)} · ${c.st.length} talebe</p></section>
+<section class=panel><h3>Katılma kodu</h3><p class=gd>Talebe bu kodu "Sınıfa katıl" bölümüne yazar ya da linke dokunur.</p><p class=code>${c.code}</p><p class="gd lnk">${LINK}${c.code}</p><div class=adds><button class=btn2 data-act=c-copy data-k=${c.code}>Kodu kopyala</button><button class=btn2 data-act=c-copylink data-k=${c.code}>Linki kopyala</button></div><p class=hint>Link, sınıflar sunucuya bağlanınca çalışacak.</p></section>
+<section class=panel><h3>Ders kontrolü</h3><div class=chips><button class=chip data-act=c-ctl data-k=hoca aria-pressed=${c.ctl==='hoca'}>Hoca işaretler</button><button class=chip data-act=c-ctl data-k=talebe aria-pressed=${c.ctl==='talebe'}>Talebe işaretler</button></div><p class=hint>${c.ctl==='hoca'?'Ders ve tekrarın geçip geçmediğini sen işaretlersin; talebe yalnızca takip eder.':'Talebe kendi dersini ve tekrarını işaretler, sen takip edersin. Hesapsız talebeleri yine sen işaretlersin.'}</p></section>
+<section class=panel><h3>Talebeler</h3>${rows?'<div class=stus>'+rows+'</div>':'<p class=note>Henüz talebe yok. Kodu ya da linki talebelerine gönder.</p>'}<div class=adds><button class=add data-act=c-addstu>+ Hesapsız talebe kaydet</button></div></section>
+<button class="ng wide" data-act=c-del data-k=${esc(c.id)}>Sınıfı sil</button>
+</div>`;
+}
+function vStu(){
+  const c=findCls(curCls),st=c&&c.st.find(x=>x.id===curStu);
+  if(!st){view=c?'sinif':'bugun';return c?vClass():vToday()}
+  const x=stuSum(st),S2=st.S,t=S2.set.total,can=canMark(c,st),P=x.P,k=esc(st.id),lf=S2.lf&&S2.lf.k===T?S2.lf.p:{};
+  let band='';for(let z=1;z<=30;z++){const a=cuzStart(z,t),b=cuzEnd(z,t);let n=0;for(let q=a;q<=b;q++)if(S2.pages[q])n++;band+=`<span><i style="height:${Math.round(n/(b-a+1)*100)}%"></i></span>`}
+  let wk='';for(let i=6;i>=0;i--){const d=addDays(T,-i),L=S2.log[d]||[0,0,0,0],n=L[0]+L[1]+L[2];wk+=`<span${n?' class=on':''}><b>${DSH[dow(d)]}</b><em>${n||'·'}</em></span>`}
+  const btn=(ok,ng,q)=>can?`<button class=ok data-act=${ok} data-k=${k} data-p=${q}>Geçti</button><button class=ng data-act=${ng} data-k=${k} data-p=${q}>Geçmedi</button>`:'<span class=ro>Talebe işaretler</span>';
+  let tdy='<p class=sub>Yeni ders</p>';
+  tdy+=P.lessons.length?'<ul class=list>'+P.lessons.map((q,i)=>`<li class=row><div class=pg><b>${q}</b><small>${esc(plabelT(q,t))}${lf[q]?' · '+lf[q]+' kez geçmedi':''}</small></div><div class=acts>${i?'<span class=ro>Sırada</span>':btn('c-lpass','c-lfail',q)}</div></li>`).join('')+'</ul>':`<p class=note>${P.paused?WHYT[P.why]:x.done?'Bugünün dersi tamam.':'Bugün ders yok.'}</p>`;
+  tdy+=P.rev?ORDER.filter(z=>P.g[z].length).map(z=>`<div class=grp style="--c:var(--${z})"><div class=gh><i></i><b>${SN[ORDER.indexOf(z)]}</b><span>${P.g[z].length} sayfa</span></div><ul class=list>${P.g[z].map(it=>`<li class=row><div class=pg><b>${it.p}</b><small>${esc(plabelT(it.p,t))}${it.late>0?` · <em>${it.late} gün gecikti</em>`:''}</small></div><div class=acts>${btn('c-rpass','c-rfail',it.p)}</div></li>`).join('')}</ul></div>`).join(''):`<p class=sub>Tekrar</p><p class=note>${x.revDone?'Bugünün tekrarları tamam.':'Bugün tekrar yok.'}</p>`;
+  if(P.inten.length)tdy+='<p class=sub>Yoğun tekrar</p>'+P.inten.map(q=>{const I=S2.pages[q].in;return `<p class=note>${q}. sayfa · ${I.d}. gün, ${I.n}/${S2.set.inten[I.d-1]} okuma</p>`}).join('');
+  return `<div class=cls>
+<button class=back data-act=c-open data-k=${esc(c.id)}>‹ ${esc(c.name)}</button>
+<section class=panel><h2>${esc(st.name)}</h2><p class=gd>${st.acc?'Hesabıyla katıldı':'Hesapsız talebe'} · ${can?'ders kontrolü sende':'ders kontrolü talebede, sen takip ediyorsun'}</p>
+<div class=stats><span><b>${x.mem}</b>sayfa ezberde</span><span><b>${cuzOf(Math.min(t,x.m+1),t)}.</b>cüzde</span><span><b>${x.weak}</b>zayıf sayfa</span><span><b>${x.inten}</b>yoğun tekrarda</span></div>
+<div class="cz mini" aria-hidden=true>${band}</div></section>
+<section class=panel><h3>Son 7 gün</h3><p class=gd>Her gün işaretlenen ders ve tekrar sayısı${x.last?'; son çalışma '+ago(x.last):''}.</p><div class=week>${wk}</div></section>
+<section class=panel><h3>Bugün</h3>${tdy}</section>
+<button class="ng wide" data-act=c-rmstu data-k=${k}>Sınıftan çıkar</button>
+</div>`;
+}
+function stuAct(k,fn){const c=findCls(curCls),st=c&&c.st.find(x=>x.id===k);if(!st||!canMark(c,st))return;ckeep();const msg=fn(st);if(!msg){cundo.pop();return}csave();render();toast(st.name+': '+msg,2)}
+const askK=(t,m,a,k,y)=>openSheet(`<h3>${t}</h3><p>${esc(m)}</p><div class=sa><button class=btn2 data-act=close>Vazgeç</button><button class=ng data-act=${a} data-k=${esc(k)}>${y}</button></div>`);
+function copyText(txt,msg){try{navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>toast(txt))}catch(e){toast(txt)}}
+const signupHTML=(note)=>`<h3>Hesap aç</h3><p class=gd>${note?esc(note)+' ':''}Tasarım önizlemesi: hesap şimdilik yalnızca bu telefonda durur, şifre saklanmaz.</p><label class=lbl for=c-name>Adın</label><input id=c-name class=inp autocomplete=name maxlength=40><label class=lbl for=c-login>E-posta ya da kullanıcı adı</label><input id=c-login class=inp autocomplete=username autocapitalize=none maxlength=60><p class=hint>E-postası olmayan çocuklar kullanıcı adıyla açabilir.</p><label class=lbl for=c-pass>Şifre</label><input id=c-pass class=inp type=password autocomplete=new-password><p class=err id=c-err></p><div class=sa><button class=btn2 data-act=close>Vazgeç</button><button class=btn data-act=c-signup-do>Hesap aç</button></div><p class=hint>Hesabın var mı? <button class="link sm" data-act=c-login>Giriş yap</button></p>`;
+const loginHTML=()=>`<h3>Giriş yap</h3><label class=lbl for=c-login>E-posta ya da kullanıcı adı</label><input id=c-login class=inp autocomplete=username autocapitalize=none maxlength=60><label class=lbl for=c-pass>Şifre</label><input id=c-pass class=inp type=password autocomplete=current-password><p class=err id=c-err></p><div class=sa><button class=btn2 data-act=close>Vazgeç</button><button class=btn data-act=c-login-do>Giriş yap</button></div><p class=hint>Hesabın yok mu? <button class="link sm" data-act=c-signup>Hesap aç</button></p>`;
+const newClassHTML=()=>`<h3>Sınıf oluştur</h3><label class=lbl for=c-cname>Sınıfın adı</label><input id=c-cname class=inp maxlength=40 value="${esc(cform.name||'')}" placeholder="Sabah hafızlık grubu"><span class=lbl>Ders kontrolü</span><div class=chips><button class=chip data-act=c-ctl-pick data-k=hoca aria-pressed=${cform.ctl==='hoca'}>Hoca işaretler</button><button class=chip data-act=c-ctl-pick data-k=talebe aria-pressed=${cform.ctl==='talebe'}>Talebe işaretler</button></div><p class=hint>${cform.ctl==='hoca'?'Dersin ve tekrarların geçip geçmediğini sen işaretlersin; talebe takip eder.':'Talebe kendisi işaretler; sen takip edersin.'} Sonradan değiştirebilirsin.</p><p class=err id=c-err></p><div class=sa><button class=btn2 data-act=close>Vazgeç</button><button class=btn data-act=c-create-do>Oluştur</button></div>`;
+const joinHTML=(code)=>`<h3>Sınıfa katıl</h3><label class=lbl for=c-code>Hocanın verdiği kod ya da link</label><input id=c-code class=inp autocapitalize=characters maxlength=120 value="${esc(code||'')}"><p class=hint>Tasarımda denemek için KURS26 (ders kontrolü hocada) ya da GRUP26 (kontrol sende) yaz.</p><p class=err id=c-err></p><div class=sa><button class=btn2 data-act=close>Vazgeç</button><button class=btn data-act=c-join-do>Katıl</button></div>`;
+const addStuHTML=()=>`<h3>Hesapsız talebe kaydet</h3><p class=gd>Hesabı olmayan talebenin dersini ve tekrarını sen işaretlersin.</p><label class=lbl for=c-sname>Talebenin adı</label><input id=c-sname class=inp maxlength=40><label class=lbl for=c-sprior>Daha önce ezberlediği son sayfa</label><input id=c-sprior class=inp type=number inputmode=numeric min=0 max=604 value=0><label class=lbl for=c-starget>Günde kaç sayfa ezberleyecek</label><input id=c-starget class=inp type=number inputmode=numeric min=1 max=20 value=1><p class=err id=c-err></p><div class=sa><button class=btn2 data-act=close>Vazgeç</button><button class=btn data-act=c-addstu-do>Kaydet</button></div>`;
+function hashJoin(){
+  const m=(location.hash||'').match(/^#katil-([A-Za-z0-9]{4,8})$/);if(!m)return;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!S)return;
+  const code=m[1].toUpperCase();
+  if(!signed()){pendJoin=code;openSheet(signupHTML('Sınıfa katılmak için önce hesap aç.'))}else openSheet(joinHTML(code));
+}
+const CACT={
+  'c-signup':()=>openSheet(signupHTML()),
+  'c-signup-do':()=>{
+    const name=$('#c-name').value.trim(),login=$('#c-login').value.trim(),pw=$('#c-pass').value,er=$('#c-err');
+    if(name.length<2){er.textContent='Adını yaz.';return}
+    if(!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)||/^[a-z0-9._-]{3,30}$/i.test(login))){er.textContent='Geçerli bir e-posta ya da en az 3 harfli bir kullanıcı adı yaz (harf, rakam, nokta, tire).';return}
+    if(pw.length<6){er.textContent='Şifre en az 6 karakter olsun.';return}
+    ckeep();CL.acc={id:rid(),name:name.slice(0,40),login:login.slice(0,60)};CL.on=true;csave();closeSheet();render();
+    if(pendJoin){const c=pendJoin;pendJoin=null;openSheet(joinHTML(c))}else toast('Hesabın açıldı. Şimdilik yalnızca bu telefonda.');
+  },
+  'c-login':()=>openSheet(loginHTML()),
+  'c-login-do':()=>{
+    const login=$('#c-login').value.trim(),pw=$('#c-pass').value,er=$('#c-err');
+    if(!CL.acc||CL.acc.login.toLocaleLowerCase('tr')!==login.toLocaleLowerCase('tr')){er.textContent='Bu telefonda bu bilgilerle bir hesap yok. Sunucu bağlanınca hesabına her telefondan girebileceksin.';return}
+    if(pw.length<6){er.textContent='Şifreni yaz.';return}
+    CL.on=true;csave();closeSheet();render();toast('Hoş geldin, '+CL.acc.name+'.');
+  },
+  'c-logout':()=>{CL.on=false;csave();if(view==='sinif'||view==='talebe')view='bugun';render()},
+  'c-new':()=>{cform={name:'',ctl:'hoca'};openSheet(newClassHTML())},
+  'c-ctl-pick':k=>{const i=$('#c-cname');if(i)cform.name=i.value;cform.ctl=k==='talebe'?'talebe':'hoca';openSheet(newClassHTML())},
+  'c-create-do':()=>{
+    const name=($('#c-cname').value||'').trim(),er=$('#c-err');if(name.length<2){er.textContent='Sınıfa bir ad ver.';return}
+    ckeep();const c={id:rid(),name:name.slice(0,40),code:newCode(),ctl:cform.ctl,sample:false,st:[]};CL.cls.push(c);csave();closeSheet();curCls=c.id;view='sinif';render();scrollTo(0,0);
+  },
+  'c-sample':()=>{ckeep();CL.cls.push(sampleClass());csave();render();toast('Örnek sınıf eklendi: 4 talebe.',2)},
+  'c-open':k=>{if(!findCls(k))return;curCls=k;view='sinif';render();scrollTo(0,0)},
+  'c-stu':k=>{curStu=k;view='talebe';render();scrollTo(0,0)},
+  'c-ctl':k=>{const c=findCls(curCls);if(!c)return;ckeep();c.ctl=k==='talebe'?'talebe':'hoca';csave();render()},
+  'c-copy':k=>copyText(k,'Kod kopyalandı.'),
+  'c-copylink':k=>copyText(LINK+k,'Link kopyalandı.'),
+  'c-addstu':()=>openSheet(addStuHTML()),
+  'c-addstu-do':()=>{
+    const c=findCls(curCls);if(!c)return;
+    const name=$('#c-sname').value.trim(),prior=ri($('#c-sprior').value,0,604,0),target=ri($('#c-starget').value,1,20,1),er=$('#c-err');
+    if(name.length<2){er.textContent='Talebenin adını yaz.';return}
+    const b=S?S.set:DEF,S2=newState({prior,target,days:b.days.slice(),weekly:b.weekly,revMode:b.revMode,start:T});processCycles(S2,T);
+    ckeep();c.st.push({id:rid(),name:name.slice(0,40),acc:false,joined:T,S:S2});csave();closeSheet();render();toast(name+' sınıfa kaydedildi; dersini sen işaretleyeceksin.',2);
+  },
+  'c-lpass':(k,p)=>stuAct(k,st=>{if(p!==maxPage(st.S)+1)return null;addPage(st.S,p,T);return p+'. sayfa geçti.'}),
+  'c-lfail':(k,p)=>stuAct(k,st=>{const S2=st.S;if(!S2.lf||S2.lf.k!==T)S2.lf={k:T,p:{}};S2.lf.p[p]=(S2.lf.p[p]||0)+1;return p+'. sayfa geçmedi, ders olarak kalıyor.'}),
+  'c-rpass':(k,p)=>stuAct(k,st=>{markGood(st.S,p,T);return p+'. sayfanın tekrarı geçti.'}),
+  'c-rfail':(k,p)=>stuAct(k,st=>{const went=markWeak(st.S,p,T),g=st.S.pages[p];return went?p+'. sayfa '+st.S.set.weakLimit+'. kez geçmedi: yoğun tekrara alındı.':p+'. sayfa geçmedi, yarı haftalığa döndü ('+g.w+'/'+st.S.set.weakLimit+').'}),
+  'c-rmstu':k=>askK('Sınıftan çıkar','Talebe bu sınıftan çıkarılır, takibi silinir.','c-rmstu-yes',k,'Çıkar'),
+  'c-rmstu-yes':k=>{const c=findCls(curCls);closeSheet();if(!c)return;ckeep();c.st=c.st.filter(x=>x.id!==k);csave();view='sinif';render();toast('Talebe sınıftan çıkarıldı.',2)},
+  'c-del':k=>askK('Sınıfı sil','Sınıf ve talebelerinin takibi silinir.','c-del-yes',k,'Sil'),
+  'c-del-yes':k=>{closeSheet();ckeep();CL.cls=CL.cls.filter(c=>c.id!==k);csave();view='bugun';render();scrollTo(0,0);toast('Sınıf silindi.',2)},
+  'c-join':()=>openSheet(joinHTML('')),
+  'c-join-do':()=>{
+    const raw=($('#c-code').value||'').trim(),m=raw.match(/([A-Za-z0-9]{4,8})\s*$/),code=m?m[1].toUpperCase():'',er=$('#c-err');
+    if(!SAMPLE[code]){er.textContent=CL.cls.some(c=>c.code===code)?'Bu sınıfın hocası sensin; kendi sınıfına talebe olarak katılamazsın.':'Bu kodla bir sınıf bulunamadı. Tasarımda denemek için KURS26 ya da GRUP26 yaz.';return}
+    ckeep();CL.joined={code};csave();aheadOpen=false;closeSheet();render();toast(SAMPLE[code].name+' sınıfına katıldın.',2);
+  },
+  'c-leave':()=>askK('Sınıftan ayrıl','Ayrılırsan ders kontrolü yeniden sende olur.','c-leave-yes','x','Ayrıl'),
+  'c-leave-yes':()=>{closeSheet();ckeep();CL.joined=null;csave();render();toast('Sınıftan ayrıldın.',2)},
+  'c-undo':()=>{if(!cundo.length)return;let o=null;try{o=clClean(JSON.parse(cundo.pop()))}catch(e){}if(!o)return;CL=o;csave();if(view==='sinif'&&!findCls(curCls))view='bugun';render();toast('Geri alındı.')}
+};
 const SPEC={target:[1,20,1],mSpread:[1,28,1],bSpread:[1,28,1],qPerDay:[1,60,1],weakLimit:[1,9,1],i0:[1,10,1],i1:[1,10,1],i2:[1,10,1],gap:[5,120,5],mult:[1,5,.5]};
 const isI=k=>/^i\d$/.test(k);
 function bump(k,dir){const [a,b,st]=SPEC[k],cur=isI(k)?S.set.inten[+k[1]]:S.set[k],v=Math.min(b,Math.max(a,Math.round((cur+dir*st)*10)/10));if(isI(k))S.set.inten[+k[1]]=v;else S.set[k]=v}
@@ -593,9 +798,9 @@ const tgl=(k,l,sub)=>{const on=!!S.set[k];return `<button class=setrow data-act=
 function vSet(){
   const s=S.set,m=maxPage(S),gs=[];for(let n=1;n<Math.max(...s.inten);n++)gs.push(fMin(iGap(S,n)));
   return `<div class=sets>
-<section class=panel><h3>Ders</h3>${stp('target','Günlük hedef',s.target+' sayfa')}${tgl('rest','Tekrar günlerinde yeni ders verme','Önerilen')}</section>
-<section class=panel><h3>Tekrar günleri</h3><span class=lbl>Yarı haftalık tekrar günleri</span><div class=days>${dayChips(s,'s-day')}</div><p class=hint>${gapHint(s.days)}</p><span class="lbl sp">Haftalık ve 2 haftalık tekrar günü</span><div class=chips>${wChips(s,'s-wday')}</div></section>
-<section class=panel><h3>Aylık, 2 aylık, 3 aylık</h3><p class=hint>Üçü de ayın 1'inde başlar.</p>${stp('mSpread','Aylık tekrar',s.mSpread+' güne')}${stp('bSpread','2 aylık tekrar',s.bSpread+' güne')}${stp('qPerDay','3 aylık tekrarda günde',s.qPerDay+' sayfa')}${tgl('qPause','3 aylık tekrar bitene kadar yeni ders verme','')}</section>
+<section class=panel><h3>Ders</h3>${stp('target','Günlük hedef',s.target+' sayfa')}</section>
+<section class=panel><h3>Tekrar günleri</h3><span class=lbl>Yarı haftalık tekrar günleri</span><div class=days>${dayChips(s,'s-day')}</div><p class=hint>${gapHint(s.days)}</p><span class="lbl sp">Haftalık ve 2 haftalık tekrar günü</span><div class=chips>${wChips(s,'s-wday')}</div><span class="lbl sp">Tekrar günlerinde yeni ders</span><div class=chips>${revChips(s.revMode,'s-rev')}</div><p class=hint>${REVH[s.revMode]}</p></section>
+<section class=panel><h3>Aylık, 2 aylık, 3 aylık</h3><p class=hint>Üçü de ayın 1'inde başlar.</p>${stp('mSpread','Aylık tekrar',s.mSpread+' güne')}${stp('bSpread','2 aylık tekrar',s.bSpread+' güne')}${stp('qPerDay','3 aylık tekrarda günde',s.qPerDay+' sayfa')}${tgl('mPause','Aylık tekrarlar bitene kadar yeni ders verme','Aylık, 2 aylık ve 3 aylık için; tekrarları öne alırsan erken biter')}</section>
 <section class=panel><h3>Zayıf sayfalar</h3>${stp('weakLimit','Yoğun tekrar için zayıf sayısı',s.weakLimit+' kez')}${stp('i0','Yoğun tekrar 1. gün',s.inten[0]+' okuma')}${stp('i1','2. gün',s.inten[1]+' okuma')}${stp('i2','3. gün',s.inten[2]+' okuma')}${stp('gap','İlk ara',s.gap+' dk')}${stp('mult','Her ara bir öncekinin',dec(s.mult)+' katı')}<p class=hint>Aralar: ${gs.join(' → ')}</p></section>
 <section class=panel><h3>Bildirimler</h3>${tgl('notif','Günlük hatırlatma','Günün ders ve tekrar sayısı')}<div class=srow><label for=s-time>Hatırlatma saati</label><input id=s-time type=time value=${s.time}></div>${tgl('notifInt','Yoğun tekrar hatırlatmaları','Her okumanın vakti gelince')}<button class="btn2 wide" data-act=perm>Bildirim izni iste</button><p class=hint>${LN()?'Hatırlatmalar telefonun bildirimleri olarak gelir.':'Bu sayfada hatırlatmalar yalnızca uygulama açıkken sesli uyarı olarak çalışır. Telefona uygulama olarak kurulunca kapalıyken de bildirim gelir.'}</p></section>
 <section class=panel><h3>Mushaf</h3><div class=chips><button class=chip data-act=s-total data-d=604 aria-pressed=${s.total===604}>604 sayfa</button><button class=chip data-act=s-total data-d=600 aria-pressed=${s.total===600}${m>600?' disabled':''}>600 sayfa</button></div><p class=hint>${s.total===604?'Fâtiha 1. sayfada; 1. cüz 21, 30. cüz 23 sayfa.':'Her cüz tam 20 sayfa.'}</p></section>
@@ -630,9 +835,9 @@ function chime(){if(!AC)return;try{const t0=AC.currentTime;[659.3,987.8].forEach
 
 const keep=()=>{undo.push(JSON.stringify(S));if(undo.length>15)undo.shift()};
 function commit(msg,canUndo){save();render();queueNotif();if(msg)toast(msg,canUndo)}
-function toast(msg,canUndo){toastEl.innerHTML='<span>'+esc(msg)+'</span>'+(canUndo&&undo.length?'<button data-act=undo>Geri al</button>':'');toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove('on'),5500)}
+function toast(msg,canUndo){const u=canUndo===2?cundo.length&&'c-undo':canUndo&&undo.length&&'undo';toastEl.innerHTML='<span>'+esc(msg)+'</span>'+(u?'<button data-act='+u+'>Geri al</button>':'');toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove('on'),5500)}
 function obBump(k,dir){if(k==='prior')ob.prior=Math.max(0,Math.min(604,ob.prior+dir));else ob.target=Math.max(1,Math.min(20,ob.target+dir));render()}
-function startApp(){unlock();const pp=askPerm(),st=newState({prior:ob.prior,target:ob.target,days:ob.days,weekly:ob.weekly,rest:ob.rest,start:T});processCycles(st,T);S=st;demo=false;later=null;view='bugun';undo=[];save();render();scrollTo(0,0);pp.then(queueNotif)}
+function startApp(){unlock();const pp=askPerm(),st=newState({prior:ob.prior,target:ob.target,days:ob.days,weekly:ob.weekly,revMode:ob.revMode,start:T});processCycles(st,T);S=st;demo=false;later=null;view='bugun';undo=[];save();render();scrollTo(0,0);pp.then(queueNotif)}
 function copyBackup(){
   const txt=JSON.stringify(S,rpl),show=()=>{openSheet(`<h3>Yedek metni</h3><p class=gd>Kopyalama izni alınamadı. Metnin tamamını seçip kopyala ve güvenli bir yere yapıştır.</p><textarea id=bk readonly>${esc(txt)}</textarea><div class=sa><button class=btn data-act=close>Kapat</button></div>`);const x=$('#bk');if(x){x.focus();x.select()}};
   try{navigator.clipboard.writeText(txt).then(()=>toast('Yedek kopyalandı. Notlarına ya da kendine bir mesaja yapıştırıp sakla.'),show)}catch(e){show()}
@@ -643,25 +848,26 @@ const ACT={
   'ob-inc':k=>obBump(k,1),'ob-dec':k=>obBump(k,-1),
   'ob-day':(k,p,d)=>{pickDay(ob,d);render()},
   'ob-wday':(k,p,d)=>{ob.weekly=d;render()},
-  'ob-tgl':()=>{ob.rest=!ob.rest;render()},
+  'ob-rev':k=>{if(REVH[k]){ob.revMode=k;render()}},
+  's-rev':k=>{if(REVH[k]){S.set.revMode=k;commit()}},
   'ob-start':startApp,
   demo:()=>{S=makeDemo(T,Date.now());demo=true;view='bugun';undo=[];render();scrollTo(0,0)},
   'demo-exit':()=>{S=later;later=null;demo=false;undo=[];ob=defOb();view='bugun';render();scrollTo(0,0);queueNotif()},
-  learn:(k,p)=>{if(p!==maxPage(S)+1)return;keep();addPage(S,p,T);commit((p===1?'Fâtiha':p+'. sayfa')+' ezberlendi.',1)},
-  extra:()=>{keep();S.ex={k:T,n:(S.ex&&S.ex.k===T?S.ex.n:0)+1};commit('Bugüne bir ders eklendi.',1)},
-  'extra-del':()=>{if(!(S.ex&&S.ex.k===T&&S.ex.n>0))return;keep();S.ex.n--;commit('Fazladan ders kaldırıldı.',1)},
-  unlearn:(k,p)=>{const g=S.pages[p];if(!g||g.d!==T||p!==maxPage(S))return;keep();delete S.pages[p];commit((p===1?'Fâtiha':p+'. sayfa')+' ezberlenmemiş sayıldı.',1)},
+  learn:(k,p)=>{if(roStop())return;if(p!==maxPage(S)+1)return;keep();addPage(S,p,T);commit((p===1?'Fâtiha':p+'. sayfa')+' ezberlendi.',1)},
+  extra:()=>{if(roStop())return;keep();S.ex={k:T,n:(S.ex&&S.ex.k===T?S.ex.n:0)+1};commit('Bugüne bir ders eklendi.',1)},
+  'extra-del':()=>{if(roStop())return;if(!(S.ex&&S.ex.k===T&&S.ex.n>0))return;keep();S.ex.n--;commit('Fazladan ders kaldırıldı.',1)},
+  unlearn:(k,p)=>{if(roStop())return;const g=S.pages[p];if(!g||g.d!==T||p!==maxPage(S))return;keep();delete S.pages[p];commit((p===1?'Fâtiha':p+'. sayfa')+' ezberlenmemiş sayıldı.',1)},
   ahead:()=>{aheadOpen=!aheadOpen;render()},
-  'good-ahead':(k,p)=>{keep();const d=markAhead(S,p,T);if(!d){undo.pop();render();return}commit(p+'. sayfa öne alındı; '+fDate(d)+' listesinden düştü.',1)},
-  good:(k,p)=>{keep();markGood(S,p,T);commit(p+'. sayfa sağlam.',1)},
-  weak:(k,p)=>{keep();const went=markWeak(S,p,T),g=S.pages[p];commit(went?p+'. sayfa '+S.set.weakLimit+'. kez zayıf: 3 günlük yoğun tekrara alındı.':p+'. sayfa yarı haftalığa döndü, zayıf '+g.w+'/'+S.set.weakLimit+'.',1)},
+  'good-ahead':(k,p)=>{if(roStop())return;keep();const d=markAhead(S,p,T);if(!d){undo.pop();render();return}commit(p+'. sayfa öne alındı; '+fDate(d)+' listesinden düştü.',1)},
+  good:(k,p)=>{if(roStop())return;keep();markGood(S,p,T);commit(p+'. sayfa sağlam.',1)},
+  weak:(k,p)=>{if(roStop())return;keep();const went=markWeak(S,p,T),g=S.pages[p];commit(went?p+'. sayfa '+S.set.weakLimit+'. kez zayıf: 3 günlük yoğun tekrara alındı.':p+'. sayfa yarı haftalığa döndü, zayıf '+g.w+'/'+S.set.weakLimit+'.',1)},
   rep:(k,p)=>{keep();iRep(S,p,T,Date.now());const g=S.pages[p];commit(g.in?p+'. sayfa: '+g.in.n+'/'+S.set.inten[g.in.d-1]+' okundu.':p+'. sayfanın yoğun tekrarı bitti, yarı haftalıktan devam eder.',1)},
   undo:()=>{if(!undo.length)return;S=JSON.parse(undo.pop());commit('Geri alındı.')},
   page:(k,p)=>openPage(p),
   close:closeSheet,
   'p-weak':(k,p)=>{closeSheet();ACT.weak(k,p)},
-  'p-inten':(k,p)=>{closeSheet();keep();iStart(S,p);commit(p+'. sayfa yoğun tekrara alındı.',1)},
-  'p-del':(k,p)=>ask('Ezberi geri al',p+'. sayfa ezberlenmemiş sayılır ve tekrarlardan çıkar.','p-del-yes',p,'Geri al'),
+  'p-inten':(k,p)=>{if(roStop())return;closeSheet();keep();iStart(S,p);commit(p+'. sayfa yoğun tekrara alındı.',1)},
+  'p-del':(k,p)=>roStop()||ask('Ezberi geri al',p+'. sayfa ezberlenmemiş sayılır ve tekrarlardan çıkar.','p-del-yes',p,'Geri al'),
   'p-del-yes':(k,p)=>{closeSheet();if(p!==maxPage(S))return;keep();delete S.pages[p];commit(p+'. sayfanın ezberi geri alındı.',1)},
   inc:k=>{bump(k,1);commit()},
   dec:k=>{bump(k,-1);commit()},
@@ -674,9 +880,9 @@ const ACT={
   restore:()=>openSheet(`<h3>Yedekten geri yükle</h3><p class=gd>Kopyaladığın yedek metnini buraya yapıştır. Şu anki kayıtların yerine geçer.</p><textarea id=rs aria-label="Yedek metni"></textarea><p class=err id=rserr></p><div class=sa><button class=btn2 data-act=close>Vazgeç</button><button class=btn data-act=restore-yes>Yükle</button></div>`),
   'restore-yes':restoreDo,
   reset:()=>ask('Her şeyi sıfırla','Bütün ezber ve tekrar kayıtların silinir. İstersen önce yedeği kopyala.','reset-yes',0,'Sıfırla'),
-  'reset-yes':()=>{closeSheet();if(!demo){try{localStorage.removeItem(LS)}catch(e){}if(dbRef)dbRef.delete().catch(()=>{})}S=null;demo=false;later=null;undo=[];ob=defOb();view='bugun';render();nSync();scrollTo(0,0)}
+  'reset-yes':()=>{closeSheet();if(!demo){try{localStorage.removeItem(LS);localStorage.removeItem(CLK)}catch(e){}if(dbRef)dbRef.delete().catch(()=>{});CL={v:1,acc:null,on:false,cls:[],joined:null};cundo=[]}S=null;demo=false;later=null;undo=[];ob=defOb();view='bugun';render();nSync();scrollTo(0,0)}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a==='ovclose'){if(e.target===b)closeSheet();return}unlock();const f=ACT[a];if(f)f(b.dataset.k,+b.dataset.p,+b.dataset.d)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a==='ovclose'){if(e.target===b)closeSheet();return}unlock();const f=ACT[a]||CACT[a];if(f)f(b.dataset.k,+b.dataset.p,+b.dataset.d)});
 document.addEventListener('input',e=>{if(e.target.id==='ob-prior'){ob.prior=Math.max(0,Math.min(604,Math.round(+e.target.value)||0));const h=$('#ob-hint');if(h)h.textContent=obHint()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='ob-prior')t.value=ob.prior;if(t.id==='s-time'&&S&&/^\d{2}:\d{2}$/.test(t.value)){S.set.time=t.value;save();queueNotif()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.innerHTML)closeSheet()});
@@ -687,13 +893,14 @@ function tick(force){
   for(const el of document.querySelectorAll('[data-at]')){const ms=+el.dataset.at-Date.now();if(ms<=0)flip=true;else el.textContent=fMin(Math.ceil(ms/6e4))+' sonra'}
   if(flip)render();
 }
-function boot(data){const d=data||{};S=sanitize(d.S)||sanitize(lsGet());if(d.view)view=d.view;render();queueNotif();dbInit()}
+function boot(data){const d=data||{};clLoad();S=sanitize(d.S)||sanitize(lsGet());if(d.view&&d.view!=='sinif'&&d.view!=='talebe')view=d.view;render();queueNotif();dbInit();hashJoin()}
 const HOT=window.claude&&window.claude.hot;
 try{if(HOT&&HOT.snapshot)HOT.snapshot(()=>({S:demo?null:S,view}))}catch(e){}
 if(HOT&&HOT.ready)HOT.ready(boot);else boot(HOT&&HOT.data);
 setInterval(tick,15000);
+addEventListener('hashchange',hashJoin);
 // Telefon uygulamasında native.js bunları çağırır: geri tuşu, arka plana geçerken kayıt, geri gelince yenileme.
-window.siraliBack=()=>{if(modal.innerHTML){closeSheet();return true}if(S&&view!=='bugun'){view='bugun';render();scrollTo(0,0);return true}return false};
+window.siraliBack=()=>{if(modal.innerHTML){closeSheet();return true}if(S&&view!=='bugun'){view=view==='talebe'&&findCls(curCls)?'sinif':'bugun';render();scrollTo(0,0);return true}return false};
 window.siraliSave=()=>{if(saveT){clearTimeout(saveT);saveT=0}if(S&&!demo)lsPut()};
 window.siraliResume=()=>tick(true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(saveT){clearTimeout(saveT);dbPush()}}else tick(true)});

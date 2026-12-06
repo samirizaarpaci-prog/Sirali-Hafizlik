@@ -23,7 +23,12 @@ Yeni sürüm eskisinin üstüne kurulur; kayıtlar silinmez.
 | 2 haftalık | Yine haftalık tekrar gününde | Bir önceki haftanın ezberi |
 | Aylık | Her ayın 1'inde başlar, 7 güne bölünür | 2 haftalık tekrarı geçenler |
 | 2 aylık | İki ayda bir, ayın 1'inde başlar, 7 güne bölünür | Aylık tekrarı geçenler |
-| 3 aylık | Üç ayda bir, ayın 1'inde; günde 20 sayfa | Bütün ezber baştan sona; bitene kadar yeni ders verilmez. Hafızlık bitene kadar sürer |
+| 3 aylık | Üç ayda bir, ayın 1'inde; günde 20 sayfa | Bütün ezber baştan sona. Hafızlık bitene kadar sürer |
+
+Yeni ders kuralları (ikisi de **Ayarlar**'dan değişir):
+- Aylık, 2 aylık ve 3 aylık tekrar bitene kadar yeni ders verilmez. Tekrarlar öne alınırsa erken biter.
+- Tekrar günlerinde yeni ders: **Verme** (önerilen) / **Tekrarlar bitince ver** / **Her zaman ver**.
+- Yeni ders durduğunda fazladan ders de eklenemez.
 
 Zayıf sayfa: sonraki aşamaya geçmez, yarı haftalığa döner. 3. dönüşte (ya da istenince) 3 gün yoğun tekrar: 5, 4, 3 okuma;
 okumalar arası ilk 15 dakika, sonra her seferinde 2,5 katı. Bütün sayılar uygulamanın **Ayarlar** bölümünden değiştirilebilir.
@@ -31,6 +36,16 @@ okumalar arası ilk 15 dakika, sonra her seferinde 2,5 katı. Bütün sayılar u
 Fazladan ders ve tekrar: hedeften fazla ders eklenebilir, eklenen fazladan ders ezberlenmeden kaldırılabilir; bugün ezberlenen son sayfa **Ezberi geri al** ile geri alınır.
 **Fazladan tekrar yap** önümüzdeki 7 günün tekrarlarını gösterir. Bugün okunan sayfa o günün listesinden düşer ve takvimi o gün okunmuş gibi sürer.
 Bugün ezberlenen ya da bugün okunan sayfa aynı gün yeniden öne alınmaz.
+
+## Sınıf (tasarım önizlemesi)
+
+Bugün sekmesinin altındaki **Sınıf** panelinde hesap açılır; hoca sınıf kurar, talebeler kodla ya da linkle katılır.
+Her sınıf için ders kontrolü seçilir: **Hoca işaretler** (hoca dersi ve tekrarı Geçti/Geçmedi diye işaretler, talebe takip eder)
+ya da **Talebe işaretler** (talebe kendisi işaretler, hoca takip eder). Hoca, hesabı olmayan talebeyi de sınıfa kaydedebilir;
+böyle talebenin kontrolü hep hocadadır.
+
+Şimdilik bir **tasarım önizlemesidir**: sunucu bağlı değildir; hesap ve sınıf bilgileri yalnızca o telefonda durur.
+Örnek sınıf eklenebilir, örnek kodlarla (KURS26, GRUP26) katılma denenebilir. Sunucu seçilince aynı ekranlar gerçek hesaplara bağlanacak.
 
 ## Depodaki dosyalar
 
