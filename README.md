@@ -28,6 +28,10 @@ Yeni sürüm eskisinin üstüne kurulur; kayıtlar silinmez.
 Zayıf sayfa: sonraki aşamaya geçmez, yarı haftalığa döner. 3. dönüşte (ya da istenince) 3 gün yoğun tekrar: 5, 4, 3 okuma;
 okumalar arası ilk 15 dakika, sonra her seferinde 2,5 katı. Bütün sayılar uygulamanın **Ayarlar** bölümünden değiştirilebilir.
 
+Fazladan ders ve tekrar: hedeften fazla ders eklenebilir, eklenen fazladan ders ezberlenmeden kaldırılabilir; bugün ezberlenen son sayfa **Ezberi geri al** ile geri alınır.
+**Fazladan tekrar yap** önümüzdeki 7 günün tekrarlarını gösterir. Bugün okunan sayfa o günün listesinden düşer ve takvimi o gün okunmuş gibi sürer.
+Bugün ezberlenen ya da bugün okunan sayfa aynı gün yeniden öne alınmaz.
+
 ## Depodaki dosyalar
 
 | Dosya / klasör | Ne işe yarar |

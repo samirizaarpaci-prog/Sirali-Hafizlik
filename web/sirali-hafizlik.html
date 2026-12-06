@@ -82,6 +82,9 @@ h3{font-size:23px}
 .big{min-height:52px;padding:0 30px;font-size:18px}
 .wide{width:100%;margin-top:12px}
 .add{width:100%;min-height:44px;margin-top:10px;border:1px dashed rgba(201,162,78,.6);border-radius:10px;background:transparent;color:var(--hi);font:700 16px var(--sans)}
+.adds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.adds .add{flex:1 1 13em;width:auto;margin-top:0}
+.sub{margin:16px 0 2px;font-size:15px;font-weight:700;color:var(--ink2)}
 .note{margin:2px 0;color:var(--ink2)}
 .gd{margin:2px 0 6px;font-size:14px;color:var(--ink2)}
 .grp+.grp{margin-top:16px}
@@ -299,6 +302,29 @@ function markWeak(S,p,day){
   if(g.w>=S.set.weakLimit){iStart(S,p);return true}
   return false;
 }
+// Sayfanın bugünden sonraki ilk planlı tekrarı (bugün sırası gelmişse null: o bugünkü listededir).
+function nextOf(S,g,day){
+  const sd=stageDue(S,g);
+  if(g.in||(sd&&sd<=day)||(g.q&&g.q<=day))return null;
+  const when=sd&&g.q?(sd<g.q?sd:g.q):sd||g.q;
+  return when?{d:when,t:sd===when?ORDER[g.s]:'Q'}:null;
+}
+// Öne alınabilecek tekrarlar: önümüzdeki `days` gün içinde sırası gelecek sayfalar.
+// Bugün ezberlenen ya da bugün zaten okunan sayfa aynı gün yeniden öne alınmaz (aralık korunsun).
+const freshToday=(g,day)=>g.d===day||g.lr===day;
+function ahead(S,day,days){
+  const lim=addDays(day,days),out=[];
+  for(const k in S.pages){const g=S.pages[k];if(freshToday(g,day))continue;const n=nextOf(S,g,day);if(n&&n.d<=lim)out.push({p:+k,d:n.d,t:n.t})}
+  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.p-b.p);
+}
+// Fazladan tekrar: o günün tekrarı bugün yapılır. Sayfanın takvimi o gün yapılmış gibi sürer, o günün listesinden düşer.
+function markAhead(S,p,day){
+  const g=S.pages[p];if(!g||freshToday(g,day))return null;
+  const n=nextOf(S,g,day);if(!n)return null;
+  if(n.t!=='Q'||g.qa||((g.s===3||g.s===4)&&g.due)){g.s=Math.min(5,g.s+1);g.sd=n.d;g.due=null}
+  g.q=null;g.qa=0;g.c++;g.lr=day;logAdd(S,day,1);
+  return n.d;
+}
 function plan(S,day){
   const st=S.set,P=S.pages,wd=dow(day),isRev=st.days.indexOf(wd)>=0,g={YH:[],H:[],H2:[],A:[],A2:[],Q:[]},inten=[];
   let qLeft=0,done=0,maxP=0;
@@ -377,7 +403,7 @@ const LS='sirali-hafizlik:v1',ZK={w:1,wk:1,c:1,qa:1,pr:1};
 const rpl=(k,v)=>v===null||(v===0&&ZK[k])?undefined:v;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const defOb=()=>({prior:0,target:1,days:[3,6],weekly:6,rest:true});
-let S=null,demo=false,view='bugun',undo=[],ob=defOb(),T=todayKey(),dbRef=null,dbBusy=false,dbAgain=false,saveT=0,notifT=0,timers=[],AC=null,cloud=false,later=null;
+let S=null,demo=false,view='bugun',aheadOpen=false,undo=[],ob=defOb(),T=todayKey(),dbRef=null,dbBusy=false,dbAgain=false,saveT=0,notifT=0,timers=[],AC=null,cloud=false,later=null;
 const STAR='<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="M0-24L7-17 17-17 17-7 24 0 17 7 17 17 7 17 0 24-7 17-17 17-17 7-24 0-17-7-17-17-7-17Z" fill="url(#sd)" stroke="#c9a24e" stroke-width="1.5"/><path d="M0-13L3.8-9.2 9.2-9.2 9.2-3.8 13 0 9.2 3.8 9.2 9.2 3.8 9.2 0 13-3.8 9.2-9.2 9.2-9.2 3.8-13 0-9.2-3.8-9.2-9.2-3.8-9.2Z" fill="#3b2415" stroke="#c9a24e"/></svg>';
 
 const plabel=p=>{const t=S?S.set.total:604,c=cuzOf(p,t);return p===1?'Fâtiha, 1. cüz':c+'. cüz, '+(p-cuzStart(c,t)+1)+'. sayfa'};
@@ -474,15 +500,24 @@ function vToday(){
   const f=simulate(S,T,8,now),sm=parts({lessons:P.lessons.length,rev,inten:iOpen}),allDone=!sm.length;
   let h=`<section class="panel day"><h2>${kind(P)}</h2><p>${allDone?'Bugün bekleyen iş kalmadı.':'Bugün: '+sm.join(' · ')}${P.qActive?' · 3 aylık tekrarda kalan '+P.qLeft+' sayfa':''}</p></section>`;
   if(allDone){const pt=parts(f[1]);h+=`<section class="panel fin">${STAR}<div><h3>Bugünün vazifesi tamam</h3><p>Yarın ${esc(kind(f[1]).toLocaleLowerCase('tr'))}${pt.length?': '+pt.join(', '):''}.</p></div></section>`}
+  // Yeni ders: hedefi aşan dersler "fazladan" işaretlenir; eklenen fazladan ders henüz ezberlenmediyse kaldırılabilir.
+  const base=P.paused?0:S.set.target,pendExtra=Math.max(0,P.lessons.length-Math.max(0,base-P.done));
   let L;
   if(P.maxP>=t)L='<p class=note>Bütün sayfalar ezberde. Tekrarlar devam ediyor.</p>';
-  else if(P.lessons.length)L='<ul class=list>'+P.lessons.map((p,i)=>`<li class=row><div class=pg><b>${p}</b><small>${esc(plabel(p))}</small></div><div class=acts>${i?'<button class=btn disabled>Sırada</button>':`<button class=btn data-act=learn data-p=${p}>Ezberledim</button>`}</div></li>`).join('')+'</ul>';
+  else if(P.lessons.length)L='<ul class=list>'+P.lessons.map((p,i)=>`<li class=row><div class=pg><b>${p}</b><small>${esc(plabel(p))}${P.done+i>=base?' · fazladan':''}</small></div><div class=acts>${i?'<button class=btn disabled>Sırada</button>':`<button class=btn data-act=learn data-p=${p}>Ezberledim</button>`}</div></li>`).join('')+'</ul>';
   else L=`<p class=note>${P.paused?(S.set.qPause&&P.qActive?'3 aylık tekrar bitene kadar yeni ders yok.':'Bugün tekrar günü, yeni ders yok.'):'Bugünün dersi tamam.'}</p>`;
   const dn=pick(S,g=>g.d===T);
-  if(dn.length)L+=`<p class=gd>Bugün ezberlenen: ${dn.join(', ')}. sayfa</p>`;
-  if(P.maxP<t)L+='<button class=add data-act=extra>+ Fazladan ders ekle</button>';
+  if(dn.length)L+='<p class=sub>Bugün ezberlenen</p><ul class=list>'+dn.map(p=>`<li class=row><div class=pg><b>${p}</b><small>${esc(plabel(p))}</small></div><div class=acts>${p===P.maxP?`<button class=btn2 data-act=unlearn data-p=${p}>Ezberi geri al</button>`:''}</div></li>`).join('')+'</ul>';
+  if(P.maxP<t)L+=`<div class=adds><button class=add data-act=extra>+ Fazladan ders ekle</button>${pendExtra?'<button class=add data-act=extra-del>− Fazladan dersi kaldır</button>':''}</div>`;
   h+=`<section class=panel><h3>Yeni ders</h3>${L}</section>`;
-  if(!allDone)h+=`<section class=panel><h3>Tekrar</h3>${rev?ORDER.filter(x=>P.g[x].length).map(x=>grp(x,P.g[x])).join(''):`<p class=note>${esc(nextRev())}</p>`}</section>`;
+  // Tekrar: bugünün listesi; altında önümüzdeki 7 günün tekrarını öne alma.
+  let R=rev?ORDER.filter(x=>P.g[x].length).map(x=>grp(x,P.g[x])).join(''):allDone?'':`<p class=note>${esc(nextRev())}</p>`;
+  if(aheadOpen){
+    const A=ahead(S,T,7),days=[...new Set(A.map(x=>x.d))];
+    R+=`<p class=sub>Fazladan tekrar</p><p class=gd>Önümüzdeki günlerin tekrarını bugün yapabilirsin; yaptığın sayfa o günün listesinden düşer.</p>`+(A.length?days.map(d=>{const L2=A.filter(x=>x.d===d);return `<div class=grp style="--c:var(--brass)"><div class=gh><i></i><b>${fDate(d)}</b><span>${L2.length} sayfa</span></div><ul class=list>${L2.map(x=>`<li class=row><div class=pg><b>${x.p}</b><small>${esc(plabel(x.p))} · ${SN[ORDER.indexOf(x.t)]}</small></div><div class=acts><button class=ok data-act=good-ahead data-p=${x.p}>Sağlam</button><button class=ng data-act=weak data-p=${x.p}>Zayıf</button></div></li>`).join('')}</ul></div>`}).join(''):'<p class=note>Önümüzdeki 7 günde öne alınacak tekrar yok.</p>');
+  }
+  R+=`<div class=adds><button class=add data-act=ahead aria-expanded=${aheadOpen}>${aheadOpen?'Fazladan tekrarı kapat':'+ Fazladan tekrar yap'}</button></div>`;
+  h+=`<section class=panel><h3>Tekrar</h3>${R}</section>`;
   if(II.length)h+=`<section class=panel><h3>Yoğun tekrar</h3><p class=gd>${S.set.inten.join(', ')} okuma; ilk ara ${fMin(S.set.gap)}, sonra her ara bir öncekinin ${dec(S.set.mult)} katı.</p><ul class=list>${II.map(intRow).join('')}</ul></section>`;
   return `<div class=today><div>${h}</div><aside><section class=panel><h3>Önümüzdeki günler</h3>${fcList(f.slice(1))}</section></aside></div>`;
 }
@@ -544,7 +579,8 @@ function vPlan(){
     `<b>Aylık:</b> her ayın 1'inde başlar; 2 haftalık tekrarı geçen sayfalar ${s.mSpread} güne bölünür.`,
     `<b>2 aylık:</b> iki ayda bir, ayın 1'inde başlar; aylık tekrarı geçenler ${s.bSpread} güne bölünür.`,
     `<b>3 aylık:</b> üç ayda bir, ayın 1'inde bütün ezber baştan sona okunur, günde ${s.qPerDay} sayfa${s.qPause?'; bitince yeni derslere devam edilir':''}. Hafızlık bitene kadar sürer.`,
-    `<b>Zayıf sayfa:</b> sonraki aşamaya geçmez, yarı haftalığa döner. ${s.weakLimit}. dönüşte 3 gün yoğun tekrara girer: ${s.inten.join(', ')} okuma; ilk ara ${fMin(s.gap)}, sonra her ara bir öncekinin ${dec(s.mult)} katı.`
+    `<b>Zayıf sayfa:</b> sonraki aşamaya geçmez, yarı haftalığa döner. ${s.weakLimit}. dönüşte 3 gün yoğun tekrara girer: ${s.inten.join(', ')} okuma; ilk ara ${fMin(s.gap)}, sonra her ara bir öncekinin ${dec(s.mult)} katı.`,
+    `<b>Fazladan:</b> hedeften fazla ders eklenebilir. Önümüzdeki 7 günün tekrarı da bugün yapılabilir; yapılan sayfa o günün listesinden düşer ve takvimi o gün tekrar edilmiş gibi sürer.`
   ];
   return `<div class=plan><div><section class=panel><h3>Sıradaki büyük tekrarlar</h3><ul class="list cyc">${cyc.map(r=>`<li><b>${r[0]}</b><span>${fDate(r[1])} · ${rel(r[1])}</span><small>${esc(r[2])}</small></li>`).join('')}</ul></section><section class=panel><h3>Tekrar düzeni</h3><ol class=rules>${rules.map(x=>'<li>'+x+'</li>').join('')}</ol></section></div><div><section class=panel><h3>14 günlük plan</h3><p class=gd>Her ders ve tekrarın zamanında yapılıp sağlam geçtiği varsayılarak hesaplanır.</p>${fcList(f)}</section></div></div>`;
 }
@@ -613,6 +649,10 @@ const ACT={
   'demo-exit':()=>{S=later;later=null;demo=false;undo=[];ob=defOb();view='bugun';render();scrollTo(0,0);queueNotif()},
   learn:(k,p)=>{if(p!==maxPage(S)+1)return;keep();addPage(S,p,T);commit((p===1?'Fâtiha':p+'. sayfa')+' ezberlendi.',1)},
   extra:()=>{keep();S.ex={k:T,n:(S.ex&&S.ex.k===T?S.ex.n:0)+1};commit('Bugüne bir ders eklendi.',1)},
+  'extra-del':()=>{if(!(S.ex&&S.ex.k===T&&S.ex.n>0))return;keep();S.ex.n--;commit('Fazladan ders kaldırıldı.',1)},
+  unlearn:(k,p)=>{const g=S.pages[p];if(!g||g.d!==T||p!==maxPage(S))return;keep();delete S.pages[p];commit((p===1?'Fâtiha':p+'. sayfa')+' ezberlenmemiş sayıldı.',1)},
+  ahead:()=>{aheadOpen=!aheadOpen;render()},
+  'good-ahead':(k,p)=>{keep();const d=markAhead(S,p,T);if(!d){undo.pop();render();return}commit(p+'. sayfa öne alındı; '+fDate(d)+' listesinden düştü.',1)},
   good:(k,p)=>{keep();markGood(S,p,T);commit(p+'. sayfa sağlam.',1)},
   weak:(k,p)=>{keep();const went=markWeak(S,p,T),g=S.pages[p];commit(went?p+'. sayfa '+S.set.weakLimit+'. kez zayıf: 3 günlük yoğun tekrara alındı.':p+'. sayfa yarı haftalığa döndü, zayıf '+g.w+'/'+S.set.weakLimit+'.',1)},
   rep:(k,p)=>{keep();iRep(S,p,T,Date.now());const g=S.pages[p];commit(g.in?p+'. sayfa: '+g.in.n+'/'+S.set.inten[g.in.d-1]+' okundu.':p+'. sayfanın yoğun tekrarı bitti, yarı haftalıktan devam eder.',1)},
