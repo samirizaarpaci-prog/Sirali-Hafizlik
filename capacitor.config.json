@@ -1,0 +1,17 @@
+{
+  "appId": "com.sraatolye.siralihafizlik",
+  "appName": "Sıralı Hafızlık",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#2c1a0f"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    },
+    "LocalNotifications": {
+      "iconColor": "#c9a24e"
+    }
+  }
+}

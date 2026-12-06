@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1910">
+<title>Sıralı Hafızlık</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday study companion for a hafızlık student: calm, reverent, exact
+   IDEA a carved walnut rahle; panels are its carved leaves, brass and sedef inlay mark settled pages
+   PICTURE the day's lesson and review board under a carved arch crest; a 30-cüz inlay band fills as pages are memorized
+   COLOUR walnut ground, ivory ink, brass accent; stage scale fresh green, amber, copper, sedef; terracotta for zayıf
+   TYPE Alegreya 700 for titles and page numbers, Alegreya Sans for text
+   LAYOUT phone: crest, then lesson, reviews, intensive in one column over a bottom tab bar; wide: board left, coming days right */
+:root{color-scheme:dark;--serif:Alegreya,Georgia,'Noto Serif',serif;--sans:'Alegreya Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--ink:#f3e7cf;--ink2:#cdb894;--brass:#c9a24e;--hi:#ecd18a;--edge:#6a4627;--weak:#de6b4e;--YH:#8fc07a;--H:#c4c66b;--H2:#e2b653;--A:#dd9548;--A2:#cb7149;--Q:#e8e1ec;--sedef:linear-gradient(135deg,#f7f2e7,#d3e3ea 35%,#ecdcf0 65%,#f5ebd6)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:#2c1a0f}
+body{margin:0;color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wood" aria-hidden="true"></div>
+<style>
+.wood{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(130% 70% at 50% -12%,rgba(255,214,160,.14),transparent 60%),radial-gradient(120% 90% at 50% 118%,rgba(8,4,2,.62),transparent 66%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .004' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .04 0 0 0 0 .018 1.8 0 0 0 -.7'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.16 .008' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .64 0 0 0 0 .4 0 1.6 0 0 -.95'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23a)'/%3E%3Crect width='600' height='600' filter='url(%23b)' opacity='.3'/%3E%3C/svg%3E") 0 0/600px 600px,linear-gradient(90deg,#3b2314,#4b2e1a 18%,#3f2716 40%,#4e311c 63%,#3e2515 82%,#4a2d19)}
+.hd{padding:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 16px 2px;text-align:center}
+.crest{display:block;width:min(270px,72vw);height:auto;margin:0 auto}
+h1{margin:4px 0 0;font:700 clamp(34px,9vw,46px)/1.05 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.date{margin:6px 0 0;font-size:15px;color:var(--ink2)}
+.cz{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;max-width:480px;height:20px;margin:12px auto 0}
+.cz:empty{display:none}
+.cz span{position:relative;overflow:hidden;border-radius:2px;background:#170d07;box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
+.cz i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ecd18a,#b98b3c)}
+.prog{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+</style>
+<header class="hd">
+<svg class="crest" viewBox="0 0 320 96" aria-hidden="true">
+<defs>
+<linearGradient id="cw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4426"/><stop offset="1" stop-color="#3b2415"/></linearGradient>
+<linearGradient id="sd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f2e7"/><stop offset=".35" stop-color="#d3e3ea"/><stop offset=".65" stop-color="#ecdcf0"/><stop offset="1" stop-color="#f5ebd6"/></linearGradient>
+</defs>
+<path d="M8 96V70C8 46 58 48 96 33C128 20 148 14 160 4C172 14 192 20 224 33C262 48 312 46 312 70V96Z" fill="url(#cw)" stroke="#1d1009" stroke-width="2"/>
+<path d="M11 96V71C11 50 60 51 97 36C129 23 149 17 160 8C171 17 191 23 223 36C260 51 309 50 309 71V96" fill="none" stroke="rgba(255,226,170,.22)" stroke-width="1.2"/>
+<path d="M20 96V72C20 56 64 58 100 44C130 32 150 26 160 18C170 26 190 32 220 44C256 58 300 56 300 72V96" fill="none" stroke="#c9a24e" stroke-width="1.5"/>
+<g fill="url(#sd)" stroke="#8a6a2f" stroke-width=".8"><path d="M46.5 53.3l3 4-3 4-3-4z"/><path d="M100 40l3 4-3 4-3-4z"/><path d="M137.5 25.5l3 4-3 4-3-4z"/><path d="M273.5 53.3l3 4-3 4-3-4z"/><path d="M220 40l3 4-3 4-3-4z"/><path d="M182.5 25.5l3 4-3 4-3-4z"/></g>
+<g transform="translate(160 62)"><path d="M0-22L6.44-15.56 15.56-15.56 15.56-6.44 22 0 15.56 6.44 15.56 15.56 6.44 15.56 0 22-6.44 15.56-15.56 15.56-15.56 6.44-22 0-15.56-6.44-15.56-15.56-6.44-15.56Z" fill="url(#sd)" stroke="#8a6a2f" stroke-width="1.2"/><path d="M0-12L3.5-8.5 8.5-8.5 8.5-3.5 12 0 8.5 3.5 8.5 8.5 3.5 8.5 0 12-3.5 8.5-8.5 8.5-8.5 3.5-12 0-8.5-3.5-8.5-8.5-3.5-8.5Z" fill="#3b2415" stroke="#c9a24e"/><circle r="3.2" fill="url(#sd)"/></g>
+<path d="M0 95h320" stroke="#1d1009" stroke-width="2"/>
+</svg>
+<h1>Sıralı Hafızlık</h1>
+<p class="date" id="hdDate">&nbsp;</p>
+<div class="cz" id="hdBand" aria-hidden="true"></div>
+<p class="prog" id="hdProg">&nbsp;</p>
+</header>
+<style>
+main{max-width:1080px;margin:0 auto;padding:16px 16px calc(96px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.panel{position:relative;margin:0 0 14px;padding:16px;border:1px solid var(--edge);border-radius:14px;background:linear-gradient(180deg,rgba(46,28,16,.95),rgba(30,18,10,.95));box-shadow:inset 0 1px 0 rgba(255,226,170,.09),inset 0 0 0 5px rgba(0,0,0,.16),inset 0 0 0 6px rgba(201,162,78,.26),0 2px 6px rgba(0,0,0,.35)}
+h2,h3,h4{margin:0 0 8px;font-family:var(--serif);font-weight:700;line-height:1.1}
+h2{font-size:30px;letter-spacing:-.01em}
+h3{font-size:23px}
+.day h2{margin:0}
+.day p{margin:4px 0 0;color:var(--ink2)}
+.list{margin:0;padding:0;list-style:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-top:1px solid rgba(201,162,78,.15)}
+.row:first-child{border-top:0}
+.pg b{display:block;font:700 30px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.pg small{display:block;margin-top:4px;font-size:14px;color:var(--ink2)}
+.pg em{font-style:normal;color:#f2a68f}
+.acts{display:flex;gap:8px}
+.btn,.btn2,.ok,.ng{min-height:44px;padding:0 16px;border-radius:10px;font:700 16px/1 var(--sans);white-space:nowrap}
+.btn{border:1px solid #8a6a2f;background:linear-gradient(#ead08a,#b98b3c);color:#2a1607;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.btn:disabled{border-color:#563a22;background:#2e1d12;color:#9a8664;box-shadow:none;cursor:default}
+.btn2{border:1px solid var(--brass);background:transparent;color:var(--hi)}
+.ok{border:1px solid #7da24f;background:#34421f;color:#e3f0cc}
+.ng{border:1px solid #a04a35;background:transparent;color:#f4b29d}
+.btn:not(:disabled):active,.btn2:active,.ok:active,.ng:active{transform:translateY(1px)}
+.big{min-height:52px;padding:0 30px;font-size:18px}
+.wide{width:100%;margin-top:12px}
+.add{width:100%;min-height:44px;margin-top:10px;border:1px dashed rgba(201,162,78,.6);border-radius:10px;background:transparent;color:var(--hi);font:700 16px var(--sans)}
+.note{margin:2px 0;color:var(--ink2)}
+.gd{margin:2px 0 6px;font-size:14px;color:var(--ink2)}
+.grp+.grp{margin-top:16px}
+.gh{display:flex;align-items:center;gap:10px}
+.gh i{width:11px;height:11px;border-radius:2px;background:var(--c);transform:rotate(45deg)}
+.gh b{font:700 19px var(--serif)}
+.gh span{margin-left:auto;font-size:14px;color:var(--ink2)}
+.ib{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px;color:var(--hi)}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:10px;height:10px;border:1px solid var(--weak);border-radius:50%}
+.dots i.f{background:var(--weak)}
+.fin{display:flex;align-items:center;gap:14px}
+.fin svg{flex:none;width:56px;height:56px}
+.fin h3{margin:0}
+.fin p{margin:4px 0 0;color:var(--ink2)}
+.today,.plan{display:grid;gap:0 16px}
+@media (min-width:900px){.today,.plan{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}}
+.fc{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px 12px;padding:9px 0;border-top:1px solid rgba(201,162,78,.12)}
+.fx{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}
+.fx .fn{margin-left:auto}
+.fc:first-child{border-top:0}
+.fd{font-size:14px;color:var(--ink2);white-space:nowrap}
+.fd b{font:700 21px var(--serif);color:var(--ink)}
+.ft{font-size:15px}
+.fn{font-size:14px;color:var(--ink2);text-align:right;white-space:nowrap}
+.fb{grid-column:1/-1;height:5px;border-radius:3px;background:#170d07}
+.fb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#b98b3c,#ecd18a)}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:8px 14px;margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.lg li{display:flex;align-items:center;gap:8px}
+.lg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.lg .tl{flex:none;width:18px;height:18px;aspect-ratio:auto}
+.czs{display:grid;gap:18px}
+@media (min-width:680px){.czs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){.czs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.czb h4{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;font-size:18px}
+.czb small{font:500 13px var(--sans);color:var(--ink2)}
+.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.tl{position:relative;display:block;aspect-ratio:1;padding:0;border:0;border-radius:5px;font:700 13px/1 var(--sans);font-variant-numeric:tabular-nums;color:#2a1607}
+.tl.e{background:#1b100a;color:#86715a;box-shadow:inset 0 1px 2px rgba(0,0,0,.7)}
+.s0{background:var(--YH)}.s1{background:var(--H)}.s2{background:var(--H2)}.s3{background:var(--A)}.s4{background:var(--A2)}.s5{background:var(--sedef)}
+.tl.in{background:#b8432c;color:#fff1e6}
+.tl.wk::after{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:#a3241a;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(12,7,3,.62)}
+@media (min-width:700px){.ov{align-items:center}}
+.sheet{width:min(520px,100%);max-height:86vh;overflow:auto;margin:0}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 4px;font-size:15px}
+.dl dt{color:var(--ink2)}
+.dl dd{margin:0}
+.sa{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+textarea{display:block;width:100%;min-height:150px;padding:10px;border:1px solid var(--edge);border-radius:10px;background:#170d07;color:var(--ink);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.err{min-height:1.3em;margin:6px 0 0;font-size:14px;color:#f4b29d}
+.ob{max-width:620px;margin:0 auto 14px}
+.lead{margin:0;color:var(--ink2)}
+.fld{margin-top:20px}
+.lbl,.fld label{display:block;margin:0 0 8px;font-weight:700}
+.lbl.sp{margin-top:18px}
+.hint{margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.stp{display:inline-flex;align-items:stretch;overflow:hidden;border:1px solid var(--edge);border-radius:10px;background:#170d07}
+.stp button{width:46px;min-height:44px;border:0;background:#2f1d11;color:var(--hi);font:600 22px/1 var(--sans)}
+.stp output,.stp input{display:flex;align-items:center;justify-content:center;min-width:5.2em;padding:0 8px;border:0;background:transparent;color:var(--ink);font:700 17px var(--sans);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.stp input{width:5.2em;-moz-appearance:textfield;appearance:textfield}
+.stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:10px;background:#170d07;color:var(--ink2);font:700 15px var(--sans)}
+.days .chip{padding:0}
+.chip[aria-pressed=true]{border-color:#8a6a2f;background:linear-gradient(#ead08a,#b98b3c);color:#2a1607}
+.chip:disabled{opacity:.4;cursor:default}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:56px;margin-top:12px;padding:6px 0;border:0;background:none;text-align:left;font-weight:700}
+.setrow small{display:block;font-size:14px;font-weight:400;color:var(--ink2)}
+.tgl{position:relative;flex:none;width:52px;height:30px;border:1px solid var(--edge);border-radius:15px;background:#170d07}
+.tgl b{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#8a7559;transition:left .15s}
+.tgl.on{border-color:var(--brass);background:#5a481c}
+.tgl.on b{left:25px;background:var(--hi)}
+.obgo{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:24px}
+.link{min-height:44px;padding:0;border:0;background:none;color:var(--hi);font:700 16px var(--sans);text-decoration:underline;text-underline-offset:3px}
+.srow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:12px}
+.srow .stp,.srow input{margin-left:auto}
+input[type=time]{min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:10px;background:#170d07;color:var(--ink);font:700 17px var(--sans)}
+.sets{display:grid;gap:0 16px}
+@media (min-width:900px){.sets{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.foot{grid-column:1/-1;margin:4px 0 0;text-align:center;font-size:13px;color:var(--ink2)}
+.demo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:10px 14px;border:1px dashed var(--brass);border-radius:12px;background:rgba(23,13,7,.88);font-size:15px}
+.cyc li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:2px 12px;padding:10px 0;border-top:1px solid rgba(201,162,78,.12)}
+.cyc li:first-child{border-top:0}
+.cyc b{font:700 19px var(--serif)}
+.cyc small{grid-column:2;font-size:14px;color:var(--ink2)}
+.rules{margin:0;padding-left:1.3em}
+.rules li{margin:0 0 9px}
+.rules b{color:var(--hi)}
+</style>
+<main id="app"></main>
+<div id="modal"></div>
+<style>
+#toast{position:fixed;left:50%;bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:30;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(520px,calc(100% - 24px));padding:10px 10px 10px 14px;border:1px solid var(--edge);border-radius:12px;background:#140b06;color:var(--ink);font-size:15px;opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#toast button{flex:none;min-height:38px;padding:0 12px;border:1px solid var(--brass);border-radius:8px;background:none;color:var(--hi);font:700 14px var(--sans)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));border-top:1px solid var(--edge);background:linear-gradient(#2c1a0f,#1b100a);box-shadow:0 -2px 8px rgba(0,0,0,.35)}
+.tabs[hidden]{display:none}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:0;background:none;color:var(--ink2);font:600 13px var(--sans)}
+.tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--hi)}
+.tabs button[aria-current=page] svg{fill:rgba(236,209,138,.18)}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+<nav class="tabs" id="tabs" hidden aria-label="Bölümler">
+<button data-act="tab" data-k="bugun"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10L2.9-7.1 7.1-7.1 7.1-2.9 10 0 7.1 2.9 7.1 7.1 2.9 7.1 0 10-2.9 7.1-7.1 7.1-7.1 2.9-10 0-7.1-2.9-7.1-7.1-2.9-7.1Z"/></svg><span>Bugün</span></button>
+<button data-act="tab" data-k="sayfalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Sayfalar</span></button>
+<button data-act="tab" data-k="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>Plan</span></button>
+<button data-act="tab" data-k="ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg><span>Ayarlar</span></button>
+</nav>
+<script>
+{
+/*ENGINE-START*/
+const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const DSH=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const MON=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const ORDER=['YH','H','H2','A','A2','Q'];
+const SN=['Yarı haftalık','Haftalık','2 haftalık','Aylık','2 aylık','3 aylık'];
+const DEF={target:1,days:[3,6],weekly:6,rest:true,mSpread:7,bSpread:7,qPerDay:20,qPause:true,weakLimit:3,inten:[5,4,3],gap:15,mult:2.5,total:604,notif:true,notifInt:true,time:'05:00',mGap:7,bGap:14};
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayKey=()=>keyOf(new Date());
+const parseKey=k=>{const a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2])};
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const dow=k=>parseKey(k).getDay();
+const diffDays=(a,b)=>Math.round((parseKey(b)-parseKey(a))/864e5);
+const monthFirst=(k,n)=>{const d=parseKey(k);return keyOf(new Date(d.getFullYear(),d.getMonth()+n,1))};
+// aylık, 2 aylık, 3 aylık: ayın 1'inde başlar (aylık k=0 yalnızca önceki ezber için başlangıç günüdür)
+const cDate=(S,t,k)=>t==='m'?(k?monthFirst(S.start,k):S.start):monthFirst(S.start,(t==='b'?2:3)*k);
+const cuzOf=(p,t)=>t===600?Math.ceil(p/20):p<=21?1:Math.min(30,Math.floor((p-2)/20)+1);
+const cuzStart=(c,t)=>t===600?(c-1)*20+1:c===1?1:20*(c-1)+2;
+const cuzEnd=(c,t)=>c>=30?t:cuzStart(c+1,t)-1;
+const maxPage=S=>{let m=0;for(const k in S.pages)if(+k>m)m=+k;return m};
+const nextDow=(k,set)=>{for(let i=1;i<=7;i++){const d=addDays(k,i);if(set.indexOf(dow(d))>=0)return d}return addDays(k,7)};
+const logAdd=(S,k,i)=>{const L=S.log[k]||(S.log[k]=[0,0,0,0]);L[i]++};
+const pick=(S,fn)=>Object.keys(S.pages).map(Number).filter(p=>fn(S.pages[p])).sort((a,b)=>a-b);
+const blank=(d,s,sd)=>({d,pr:0,s,sd,due:null,q:null,qa:0,w:0,wk:0,c:0,lr:null,in:null});
+
+function newState(o){
+  const S={v:1,setup:true,start:o.start,set:Object.assign({},DEF,{target:o.target,days:o.days.slice(),weekly:o.weekly,rest:o.rest,inten:DEF.inten.slice()}),pages:{},cyc:{m:-1,b:0,q:0},log:{},ex:null,up:0};
+  const pre=addDays(o.start,-30);
+  for(let p=1;p<=o.prior;p++){S.pages[p]=blank(null,3,pre);S.pages[p].pr=1}
+  return S;
+}
+function addPage(S,p,day){S.pages[p]=blank(day,0,day);logAdd(S,day,0)}
+// s: 0 yarı haftalık, 1 haftalık, 2 iki haftalık, 3 aylık, 4 iki aylık tekrarını bekliyor; 5 üç aylık aşamada
+function stageDue(S,g){
+  if(g.in)return null;
+  if(g.s===0)return nextDow(g.sd,S.set.days);
+  if(g.s<3)return nextDow(g.sd,[S.set.weekly]);
+  if(g.s<5)return g.due||null;
+  return null;
+}
+function batch(S,stage,gap,days,date,base){
+  const lim=addDays(date,-gap),list=pick(S,g=>g.s===stage&&!g.in&&!g.due&&g.sd<=lim),n=list.length;
+  if(!n)return;
+  const D=Math.max(days,Math.ceil(n/S.set.qPerDay));
+  list.forEach((p,i)=>{S.pages[p].due=addDays(base,Math.floor(i*D/n))});
+}
+function quarter(S,date,base){
+  const st=S.set,mL=addDays(date,-st.mGap),bL=addDays(date,-st.bGap);
+  pick(S,g=>!g.in).forEach((p,i)=>{const g=S.pages[p];g.qa=!g.due&&((g.s===3&&g.sd<=mL)||(g.s===4&&g.sd<=bL))?1:0;g.q=addDays(base,Math.floor(i/st.qPerDay))});
+}
+function processCycles(S,today){
+  let ch=false;
+  for(let n=0;n<600;n++){
+    const c=S.cyc,km=c.m+1,kb=c.b+1,kq=c.q+1,dm=cDate(S,'m',km),db=cDate(S,'b',kb),dq=cDate(S,'q',kq);
+    let t=null,d=null;
+    if(dq<=today){t='q';d=dq}
+    if(db<=today&&(!d||db<d)){t='b';d=db}
+    if(dm<=today&&(!d||dm<d)){t='m';d=dm}
+    if(!t)break;
+    ch=true;
+    if(t==='q'){quarter(S,d,today);c.q=kq}
+    else if(t==='b'){if(kb%3)batch(S,4,S.set.bGap,S.set.bSpread,d,today);c.b=kb}
+    else{if(!km||km%3)batch(S,3,S.set.mGap,S.set.mSpread,d,today);c.m=km}
+  }
+  return ch;
+}
+const iGap=(S,n)=>S.set.gap*Math.pow(S.set.mult,n-1);
+function iFinish(g,day){g.in=null;g.s=0;g.sd=day;g.due=null;g.q=null;g.qa=0;g.w=0}
+function iNorm(S,g,day){
+  const I=g.in;if(!I)return false;
+  const cnt=S.set.inten;
+  if(I.d>cnt.length){iFinish(g,day);return true}
+  if(I.n>=cnt[I.d-1]&&I.k&&I.k<day){if(I.d>=cnt.length){iFinish(g,day);return true}I.d++;I.n=0;I.t=0;I.k=null;return true}
+  return false;
+}
+function iState(S,g,day,now){
+  const I=g.in,need=S.set.inten[I.d-1]||1;
+  if(I.n>=need)return{st:'done',need};
+  if(!I.n||!I.k||I.k<day)return{st:'ready',need};
+  const at=I.t+iGap(S,I.n)*6e4;
+  return{st:now>=at?'ready':'wait',need,at};
+}
+function iRep(S,p,day,now){
+  const g=S.pages[p];if(!g||!g.in)return;
+  iNorm(S,g,day);if(!g.in)return;
+  const I=g.in,need=S.set.inten[I.d-1];
+  if(I.n>=need)return;
+  I.n++;I.t=now;I.k=day;logAdd(S,day,3);
+  if(I.n>=need&&I.d>=S.set.inten.length)iFinish(g,day);
+}
+function iStart(S,p){const g=S.pages[p];g.in={d:1,n:0,t:0,k:null};g.w=0;g.q=null;g.qa=0;g.due=null}
+function markGood(S,p,day){
+  const g=S.pages[p];if(!g||g.in)return;
+  const sd=stageDue(S,g);
+  if((sd&&sd<=day)||(g.q&&(g.qa||((g.s===3||g.s===4)&&g.due)))){g.s=Math.min(5,g.s+1);g.sd=day;g.due=null}
+  g.q=null;g.qa=0;g.c++;g.lr=day;logAdd(S,day,1);
+}
+function markWeak(S,p,day){
+  const g=S.pages[p];if(!g||g.in)return false;
+  g.s=0;g.sd=day;g.due=null;g.q=null;g.qa=0;g.w++;g.wk++;g.c++;g.lr=day;logAdd(S,day,2);
+  if(g.w>=S.set.weakLimit){iStart(S,p);return true}
+  return false;
+}
+function plan(S,day){
+  const st=S.set,P=S.pages,wd=dow(day),isRev=st.days.indexOf(wd)>=0,g={YH:[],H:[],H2:[],A:[],A2:[],Q:[]},inten=[];
+  let qLeft=0,done=0,maxP=0;
+  for(const k in P){
+    const p=+k,x=P[k];if(p>maxP)maxP=p;if(x.d===day)done++;
+    if(x.in){inten.push(p);continue}
+    if(x.q)qLeft++;
+    const sd=stageDue(S,x),sD=!!sd&&sd<=day,qD=!!x.q&&x.q<=day;
+    if(sD||qD)g[sD?ORDER[x.s]:'Q'].push({p,late:diffDays(sD?sd:x.q,day),q:sD&&qD});
+  }
+  for(const t in g)g[t].sort((a,b)=>a.p-b.p);
+  inten.sort((a,b)=>a-b);
+  const qActive=qLeft>0,paused=(st.rest&&isRev)||(st.qPause&&qActive),extra=S.ex&&S.ex.k===day?S.ex.n:0,want=(paused?0:st.target)+extra,lessons=[];
+  for(let p=maxP+1;p<=st.total&&lessons.length<want-done;p++)lessons.push(p);
+  return{g,inten,isRev,isWeekly:isRev&&wd===st.weekly,qActive,qLeft,paused,lessons,maxP,done};
+}
+function simulate(S0,from,n,now0){
+  const S=JSON.parse(JSON.stringify(S0)),out=[];
+  for(let i=0;i<n;i++){
+    const day=addDays(from,i);processCycles(S,day);for(const k in S.pages)iNorm(S,S.pages[k],day);
+    const P=plan(S,day);let rev=0;for(const t of ORDER)rev+=P.g[t].length;
+    let io=0;for(const p of P.inten)if(iState(S,S.pages[p],day,now0||0).st!=='done')io++;
+    out.push({day,isRev:P.isRev,isWeekly:P.isWeekly,qActive:P.qActive,lessons:P.lessons.length,rev,inten:io,q:P.g.Q.length});
+    for(const p of P.lessons)addPage(S,p,day);
+    for(const t of ORDER)for(const x of P.g[t])markGood(S,x.p,day);
+    let now=parseKey(day).getTime()+5*36e5;
+    for(const p of P.inten)for(let j=0;j<12&&S.pages[p].in;j++){if(iState(S,S.pages[p],day,now).st==='done')break;iRep(S,p,day,now);now+=36e5}
+  }
+  return out;
+}
+function makeDemo(today,nowMs){
+  const start=addDays(today,-47),S=newState({prior:6,target:1,days:[3,6],weekly:6,rest:true,start});
+  let seed=20261206;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<47;i++){
+    const day=addDays(start,i);processCycles(S,day);for(const k in S.pages)iNorm(S,S.pages[k],day);
+    const P=plan(S,day);
+    if(rnd()>.1)for(const p of P.lessons)addPage(S,p,day);
+    if(!P.paused&&rnd()<.12){const m=maxPage(S);if(m<S.set.total)addPage(S,m+1,day)}
+    for(const t of ORDER)for(const x of P.g[t])(rnd()<.11?markWeak:markGood)(S,x.p,day);
+    let now=parseKey(day).getTime()+5*36e5;
+    for(const p of P.inten)for(let j=0;j<12&&S.pages[p].in;j++){if(iState(S,S.pages[p],day,now).st==='done')break;iRep(S,p,day,now);now+=36e5}
+  }
+  processCycles(S,today);for(const k in S.pages)iNorm(S,S.pages[k],today);
+  const g=S.pages[Math.max(1,maxPage(S)-9)];
+  if(g&&!pick(S,x=>x.in&&x.in.k===today).length){g.in={d:2,n:1,t:nowMs-9*6e4,k:today};g.w=0;g.q=null;g.qa=0;g.due=null}
+  return S;
+}
+const DRE=/^\d{4}-\d{2}-\d{2}$/;
+const dt=v=>typeof v==='string'&&DRE.test(v)?v:null;
+const nm=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
+const ri=(v,a,b,d)=>Math.round(nm(v,a,b,d));
+function sanitize(o){
+  if(!o||typeof o!=='object'||!o.set||!o.pages||typeof o.pages!=='object'||!dt(o.start))return null;
+  const s=o.set,D=DEF,b=(v,d)=>typeof v==='boolean'?v:d;
+  let days=Array.isArray(s.days)&&s.days.length===2?s.days.map(x=>ri(x,0,6,-1)):D.days.slice();
+  if(days[0]<0||days[1]<0||days[0]===days[1])days=D.days.slice();
+  const set={target:ri(s.target,1,20,D.target),days,weekly:days.indexOf(+s.weekly)>=0?+s.weekly:days[1],rest:b(s.rest,D.rest),mSpread:ri(s.mSpread,1,28,D.mSpread),bSpread:ri(s.bSpread,1,28,D.bSpread),qPerDay:ri(s.qPerDay,1,60,D.qPerDay),qPause:b(s.qPause,D.qPause),weakLimit:ri(s.weakLimit,1,9,D.weakLimit),inten:Array.isArray(s.inten)&&s.inten.length===3?s.inten.map(x=>ri(x,1,10,3)):D.inten.slice(),gap:nm(s.gap,5,120,D.gap),mult:nm(s.mult,1,5,D.mult),total:s.total===600?600:604,notif:b(s.notif,D.notif),notifInt:b(s.notifInt,D.notifInt),time:typeof s.time==='string'&&/^\d{2}:\d{2}$/.test(s.time)?s.time:D.time,mGap:ri(s.mGap,0,60,D.mGap),bGap:ri(s.bGap,0,90,D.bGap)};
+  const S={v:1,setup:true,start:o.start,set,pages:{},cyc:{m:-1,b:0,q:0},log:{},ex:null,up:nm(o.up,0,1e15,0)};
+  for(const k in o.pages){
+    const p=+k,g=o.pages[k];
+    if(!Number.isInteger(p)||p<1||p>set.total||!g||typeof g!=='object')continue;
+    const x={d:dt(g.d),pr:g.pr?1:0,s:ri(g.s,0,5,0),sd:dt(g.sd)||dt(g.d)||o.start,due:dt(g.due),q:dt(g.q),qa:g.qa?1:0,w:ri(g.w,0,99,0),wk:ri(g.wk,0,1e6,0),c:ri(g.c,0,1e7,0),lr:dt(g.lr),in:null};
+    if(g.in&&typeof g.in==='object')x.in={d:ri(g.in.d,1,9,1),n:ri(g.in.n,0,99,0),t:nm(g.in.t,0,1e15,0),k:dt(g.in.k)};
+    S.pages[p]=x;
+  }
+  const c=o.cyc||{};S.cyc={m:ri(c.m,-1,1e5,-1),b:ri(c.b,0,1e5,0),q:ri(c.q,0,1e5,0)};
+  if(o.log&&typeof o.log==='object')for(const k in o.log){const v=o.log[k];if(dt(k)&&Array.isArray(v))S.log[k]=[0,1,2,3].map(i=>ri(v[i],0,1e6,0))}
+  if(o.ex&&dt(o.ex.k))S.ex={k:o.ex.k,n:ri(o.ex.n,0,50,0)};
+  return S;
+}
+/*ENGINE-END*/
+
+const $=s=>document.querySelector(s);
+const app=$('#app'),modal=$('#modal'),toastEl=$('#toast'),tabs=$('#tabs');
+const LS='sirali-hafizlik:v1',ZK={w:1,wk:1,c:1,qa:1,pr:1};
+const rpl=(k,v)=>v===null||(v===0&&ZK[k])?undefined:v;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const defOb=()=>({prior:0,target:1,days:[3,6],weekly:6,rest:true});
+let S=null,demo=false,view='bugun',undo=[],ob=defOb(),T=todayKey(),dbRef=null,dbBusy=false,dbAgain=false,saveT=0,notifT=0,timers=[],AC=null,cloud=false,later=null;
+const STAR='<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="M0-24L7-17 17-17 17-7 24 0 17 7 17 17 7 17 0 24-7 17-17 17-17 7-24 0-17-7-17-17-7-17Z" fill="url(#sd)" stroke="#c9a24e" stroke-width="1.5"/><path d="M0-13L3.8-9.2 9.2-9.2 9.2-3.8 13 0 9.2 3.8 9.2 9.2 3.8 9.2 0 13-3.8 9.2-9.2 9.2-9.2 3.8-13 0-9.2-3.8-9.2-9.2-3.8-9.2Z" fill="#3b2415" stroke="#c9a24e"/></svg>';
+
+const plabel=p=>{const t=S?S.set.total:604,c=cuzOf(p,t);return p===1?'Fâtiha, 1. cüz':c+'. cüz, '+(p-cuzStart(c,t)+1)+'. sayfa'};
+const fDate=k=>{const d=parseKey(k);return d.getDate()+' '+MON[d.getMonth()]+' '+DAYS[d.getDay()]};
+const fLong=k=>{const d=parseKey(k);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+', '+DAYS[d.getDay()]};
+const fMin=m=>{m=Math.max(1,Math.round(m));return m<60?m+' dk':Math.floor(m/60)+' sa'+(m%60?' '+m%60+' dk':'')};
+const hhmm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const rel=k=>{const n=diffDays(T,k);return n===0?'bugün':n===1?'yarın':n>1?n+' gün sonra':-n+' gün gecikti'};
+const kind=d=>d.qActive?'3 aylık tekrar günü':d.isWeekly?'Haftalık tekrar günü':d.isRev?'Yarı haftalık tekrar günü':'Ders günü';
+const dec=v=>String(v).replace('.',',');
+const parts=d=>[d.lessons&&d.lessons+' ders',d.rev&&d.rev+' tekrar',d.inten&&d.inten+' yoğun'].filter(Boolean);
+
+function lsGet(){try{const t=localStorage.getItem(LS);return t?JSON.parse(t):null}catch(e){return null}}
+function lsPut(){try{localStorage.setItem(LS,JSON.stringify(S,rpl))}catch(e){}}
+function save(auto){
+  if(!S||demo)return;
+  if(!auto)S.up=Date.now();
+  const k=Object.keys(S.log);if(k.length>420){k.sort();k.slice(0,k.length-400).forEach(x=>delete S.log[x])}
+  lsPut();clearTimeout(saveT);saveT=setTimeout(dbPush,1200);
+}
+async function dbPush(){
+  saveT=0;if(!dbRef||!S||demo)return;
+  if(dbBusy){dbAgain=true;return}
+  dbBusy=true;
+  try{await dbRef.set({s:JSON.stringify(S,rpl),up:S.up})}
+  catch(e){const c=e&&e.code;if(c==='unavailable')setTimeout(dbPush,4000);else if(c==='revoked'||c==='not_granted'||c==='invalid_argument'||c==='capability_disabled'){dbRef=null;cloud=false}}
+  dbBusy=false;if(dbAgain){dbAgain=false;dbPush()}
+}
+async function dbInit(){
+  try{
+    const c=window.claude;if(!c||typeof c.use!=='function')return;
+    const wait=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
+    const got=await Promise.race([Promise.all([c.use('user'),c.use('db')]),wait(10000)]);
+    if(!got||!got[0]||!got[1])return;
+    const id=await got[0].id();if(!id)return;
+    const ref=got[1].doc('data/users/'+id+'/state'),sn=await Promise.race([ref.get(),wait(10000)]);
+    if(!sn)return;
+    dbRef=ref;cloud=true;let remote=null;
+    if(sn.exists){try{remote=sanitize(JSON.parse(sn.data().s))}catch(e){}}
+    if(demo){later=remote;return}
+    if(remote&&(!S||remote.up>(S.up||0))){S=remote;lsPut();undo=[];render();queueNotif()}
+    else{if(S)dbPush();if(view==='ayarlar')render()}
+  }catch(e){dbRef=null;cloud=false}
+}
+
+function tidy(){let ch=processCycles(S,T);for(const k in S.pages)ch=iNorm(S,S.pages[k],T)||ch;return ch}
+function render(){
+  T=todayKey();
+  if(S&&tidy())save(true);
+  hdr();tabs.hidden=!S;
+  if(!S){app.innerHTML=vOb();return}
+  for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.k===view?'page':'false');
+  app.innerHTML=(demo?'<div class=demo><span>Örnek veriler: 47 günlük bir hafızlık. Değişiklikler kaydedilmez.</span><button class=btn2 data-act=demo-exit>Kendi hafızlığıma başla</button></div>':'')+(view==='sayfalar'?vPages():view==='plan'?vPlan():view==='ayarlar'?vSet():vToday());
+}
+function hdr(){
+  $('#hdDate').textContent=fLong(T);
+  const band=$('#hdBand'),prog=$('#hdProg');
+  if(!S){band.innerHTML='';prog.textContent="Fâtiha'dan başlayarak sırayla ezber ve tekrar";return}
+  const t=S.set.total,m=maxPage(S);let h='',n=0;
+  for(let c=1;c<=30;c++){const a=cuzStart(c,t),b=cuzEnd(c,t);let k=0;for(let p=a;p<=b;p++)if(S.pages[p])k++;n+=k;h+=`<span><i style="height:${Math.round(k/(b-a+1)*100)}%"></i></span>`}
+  band.innerHTML=h;
+  prog.textContent=m>=t?'Bütün sayfalar ezberde, tekrarlar sürüyor':n?n+' sayfa ezberde · '+cuzOf(m+1,t)+'. cüzdesin':'Henüz ezber yok · ilk ders Fâtiha';
+}
+
+function obHint(){
+  const p=ob.prior;
+  if(!p)return 'Ezberin yoksa 0 bırak; ilk dersin 1. sayfa, Fâtiha.';
+  if(p>=604)return 'Bütün mushaf ezberde; uygulama yalnızca tekrarları planlar.';
+  const c=cuzOf(p,604);
+  return `Son ezberin ${c}. cüzün ${p-cuzStart(c,604)+1}. sayfası, yeni ders ${p+1}. sayfadan başlar. Önceki ezberin ilk hafta bölünerek tekrar edilir, sonra 2 aylık ve 3 aylık tekrarlara katılır.`;
+}
+function gapHint(d){const g=(d[1]-d[0]+7)%7,a=Math.min(g,7-g);return `Aralar ${a} ve ${7-a} gün.`+(a<3?' Yarı haftalık için 3 ve 4 gün önerilir.':'')}
+const dayChips=(o,act)=>[1,2,3,4,5,6,0].map(d=>`<button class=chip data-act=${act} data-d=${d} aria-pressed=${o.days.includes(d)}>${DSH[d]}</button>`).join('');
+const wChips=(o,act)=>o.days.slice().sort((a,b)=>(a+6)%7-(b+6)%7).map(d=>`<button class=chip data-act=${act} data-d=${d} aria-pressed=${o.weekly===d}>${DAYS[d]}</button>`).join('');
+function pickDay(o,d){if(o.days.includes(d))return;const keep=o.days.includes(o.weekly)?o.weekly:o.days[0];o.days=[keep,d];if(!o.days.includes(o.weekly))o.weekly=d}
+function vOb(){
+  const o=ob;
+  return `<section class="panel ob">
+<h2>Hafızlığını kur</h2>
+<p class=lead>Ezber Fâtiha'dan başlar ve sayfa sayfa ilerler. Her sayfa sırayla yarı haftalık, haftalık, 2 haftalık, aylık, 2 aylık ve 3 aylık tekrarlardan geçer.</p>
+<div class=fld><label for=ob-prior>Daha önce ezberlediğin son sayfa</label><div class=stp><button data-act=ob-dec data-k=prior aria-label=Azalt>−</button><input id=ob-prior type=number inputmode=numeric min=0 max=604 value=${o.prior}><button data-act=ob-inc data-k=prior aria-label=Artır>+</button></div><p class=hint id=ob-hint>${esc(obHint())}</p></div>
+<div class=fld><span class=lbl>Günde kaç sayfa ezberleyeceksin?</span><div class=stp><button data-act=ob-dec data-k=target aria-label=Azalt>−</button><output>${o.target} sayfa</output><button data-act=ob-inc data-k=target aria-label=Artır>+</button></div><p class=hint>Hedeften fazlasını istediğin gün ekleyebilirsin.</p></div>
+<div class=fld><span class=lbl>Yarı haftalık tekrar günleri</span><div class=days>${dayChips(o,'ob-day')}</div><p class=hint>${gapHint(o.days)} Yeni seçtiğin gün, haftalık olmayan günün yerine geçer.</p></div>
+<div class=fld><span class=lbl>Haftalık tekrar hangi gün olsun?</span><div class=chips>${wChips(o,'ob-wday')}</div><p class=hint>2 haftalık tekrar da bu gündedir.</p></div>
+<button class=setrow data-act=ob-tgl role=switch aria-checked=${o.rest}><span>Tekrar günlerinde yeni ders verme<small>Önerilen: bu iki gün yalnızca tekrara ayrılır.</small></span><i class="tgl${o.rest?' on':''}" aria-hidden=true><b></b></i></button>
+<div class=obgo><button class="btn big" data-act=ob-start>Başla</button><button class=link data-act=demo>Önce örnek verilerle göz at</button></div>
+</section>`;
+}
+
+function vToday(){
+  const P=plan(S,T),now=Date.now(),t=S.set.total;
+  let rev=0;for(const x of ORDER)rev+=P.g[x].length;
+  const II=P.inten.map(p=>({p,g:S.pages[p],s:iState(S,S.pages[p],T,now)})),iOpen=II.filter(x=>x.s.st!=='done').length;
+  const f=simulate(S,T,8,now),sm=parts({lessons:P.lessons.length,rev,inten:iOpen}),allDone=!sm.length;
+  let h=`<section class="panel day"><h2>${kind(P)}</h2><p>${allDone?'Bugün bekleyen iş kalmadı.':'Bugün: '+sm.join(' · ')}${P.qActive?' · 3 aylık tekrarda kalan '+P.qLeft+' sayfa':''}</p></section>`;
+  if(allDone){const pt=parts(f[1]);h+=`<section class="panel fin">${STAR}<div><h3>Bugünün vazifesi tamam</h3><p>Yarın ${esc(kind(f[1]).toLocaleLowerCase('tr'))}${pt.length?': '+pt.join(', '):''}.</p></div></section>`}
+  let L;
+  if(P.maxP>=t)L='<p class=note>Bütün sayfalar ezberde. Tekrarlar devam ediyor.</p>';
+  else if(P.lessons.length)L='<ul class=list>'+P.lessons.map((p,i)=>`<li class=row><div class=pg><b>${p}</b><small>${esc(plabel(p))}</small></div><div class=acts>${i?'<button class=btn disabled>Sırada</button>':`<button class=btn data-act=learn data-p=${p}>Ezberledim</button>`}</div></li>`).join('')+'</ul>';
+  else L=`<p class=note>${P.paused?(S.set.qPause&&P.qActive?'3 aylık tekrar bitene kadar yeni ders yok.':'Bugün tekrar günü, yeni ders yok.'):'Bugünün dersi tamam.'}</p>`;
+  const dn=pick(S,g=>g.d===T);
+  if(dn.length)L+=`<p class=gd>Bugün ezberlenen: ${dn.join(', ')}. sayfa</p>`;
+  if(P.maxP<t)L+='<button class=add data-act=extra>+ Fazladan ders ekle</button>';
+  h+=`<section class=panel><h3>Yeni ders</h3>${L}</section>`;
+  if(!allDone)h+=`<section class=panel><h3>Tekrar</h3>${rev?ORDER.filter(x=>P.g[x].length).map(x=>grp(x,P.g[x])).join(''):`<p class=note>${esc(nextRev())}</p>`}</section>`;
+  if(II.length)h+=`<section class=panel><h3>Yoğun tekrar</h3><p class=gd>${S.set.inten.join(', ')} okuma; ilk ara ${fMin(S.set.gap)}, sonra her ara bir öncekinin ${dec(S.set.mult)} katı.</p><ul class=list>${II.map(intRow).join('')}</ul></section>`;
+  return `<div class=today><div>${h}</div><aside><section class=panel><h3>Önümüzdeki günler</h3>${fcList(f.slice(1))}</section></aside></div>`;
+}
+const DESC={YH:'Yeni ezberler ve başa dönen zayıf sayfalar',H:'Yarı haftalık tekrarı geçen sayfalar',H2:'Haftalık tekrarı geçen sayfalar'};
+function grp(x,L){
+  const s=S.set,d=x==='A'?'2 haftalık tekrarı geçenler, ayın başında '+s.mSpread+' güne bölündü':x==='A2'?'Aylık tekrarı geçenler, ayın başında '+s.bSpread+' güne bölündü':x==='Q'?'Bütün ezber sırayla, günde '+s.qPerDay+' sayfa':DESC[x];
+  return `<div class=grp style="--c:var(--${x})"><div class=gh><i></i><b>${SN[ORDER.indexOf(x)]}</b><span>${L.length} sayfa</span></div><p class=gd>${d}</p><ul class=list>${L.map(revRow).join('')}</ul></div>`;
+}
+function revRow(x){return `<li class=row><div class=pg><b>${x.p}</b><small>${esc(plabel(x.p))}${x.late>0?` · <em>${x.late} gün gecikti</em>`:''}${x.q?' · 3 aylıkla birlikte':''}</small></div><div class=acts><button class=ok data-act=good data-p=${x.p}>Sağlam</button><button class=ng data-act=weak data-p=${x.p}>Zayıf</button></div></li>`}
+function intRow(x){
+  const I=x.g.in,need=x.s.need,dots=Array.from({length:need},(_,i)=>`<i${i<I.n?' class=f':''}></i>`).join('');
+  let info,btn;
+  if(x.s.st==='done'){info=`Bugünlük tamam. Yarın ${I.d+1}. gün, ${S.set.inten[I.d]} okuma.`;btn='<button class=btn disabled>Tamam</button>'}
+  else if(x.s.st==='wait'){info=`Sonraki okuma <span data-at=${x.s.at}>${fMin(Math.ceil((x.s.at-Date.now())/6e4))} sonra</span>, saat ${hhmm(x.s.at)}`;btn='<button class=btn disabled>Bekle</button>'}
+  else{info=I.n?'Okuma vakti geldi.':'Günün ilk okumasıyla başla.';btn=`<button class=btn data-act=rep data-p=${x.p}>Okudum</button>`}
+  return `<li class=row><div class=pg><b>${x.p}</b><small>${esc(plabel(x.p))}</small><div class=ib><span>${I.d}. gün</span><span class=dots aria-label="${I.n}/${need} okundu">${dots}</span></div><small>${info}</small></div><div class=acts>${btn}</div></li>`;
+}
+function nextRev(){const d=nextDow(T,S.set.days);return `Bugün tekrar edilecek sayfa yok. Sonraki tekrar günü ${fDate(d)}, ${dow(d)===S.set.weekly?'haftalık':'yarı haftalık'}.`}
+function fcList(f){
+  const mx=Math.max(1,...f.map(d=>d.lessons+d.rev+d.inten));
+  return '<ul class=list>'+f.map(d=>{const x=parseKey(d.day),tot=d.lessons+d.rev+d.inten;return `<li class=fc><span class=fd><b>${x.getDate()}</b> ${MON[x.getMonth()].slice(0,3)} ${DSH[x.getDay()]}</span><span class=fx><span class=ft>${kind(d)}</span><span class=fn>${parts(d).join(' · ')||'boş'}</span></span><span class=fb><i style="width:${Math.round(tot/mx*100)}%"></i></span></li>`}).join('')+'</ul>';
+}
+
+function vPages(){
+  const t=S.set.total,P=S.pages,cnt=[0,0,0,0,0,0,0];let wk=0,blocks='';
+  for(const k in P){const g=P[k];cnt[g.in?6:g.s]++;if(g.w)wk++}
+  for(let c=1;c<=30;c++){
+    const a=cuzStart(c,t),b=cuzEnd(c,t);let m=0,cells='';
+    for(let p=a;p<=b;p++){const g=P[p];if(g)m++;cells+=`<button class="tl ${g?(g.in?'in':'s'+g.s)+(g.w?' wk':''):'e'}" data-act=page data-p=${p} aria-label="${p}. sayfa">${p}</button>`}
+    blocks+=`<div class=czb><h4>${c}. cüz<small>${m}/${b-a+1}</small></h4><div class=tiles>${cells}</div></div>`;
+  }
+  const lg=SN.concat('Yoğun tekrar').map((n,i)=>`<li><i class="tl ${i<6?'s'+i:'in'}"></i>${n}<b>${cnt[i]}</b></li>`).join('')+`<li><i class="tl e wk"></i>Zayıf işaretli<b>${wk}</b></li>`;
+  return `<section class=panel><h3>Sayfalar</h3><p class=gd>${Object.keys(P).length} sayfa ezberde. Renk, sayfanın sıradaki tekrarını gösterir; ayrıntı için sayfaya dokun.</p><ul class=lg>${lg}</ul></section><section class=panel><div class=czs>${blocks}</div></section>`;
+}
+function nextFor(g){
+  const s=S.set,c=S.cyc,out=[cDate(S,'q',c.q+1)];
+  if(g.s===3)for(let k=c.m+1;k<c.m+40;k++){const D=cDate(S,'m',k);if(g.sd<=addDays(D,-s.mGap)){out.push(D);break}}
+  if(g.s===4)for(let k=c.b+1;k<c.b+40;k++){const D=cDate(S,'b',k);if(g.sd<=addDays(D,-s.bGap)){out.push(D);break}}
+  return out.sort()[0];
+}
+const openSheet=h=>{toastEl.classList.remove('on');modal.innerHTML=`<div class=ov data-act=ovclose><div class="sheet panel" role=dialog aria-modal=true>${h}</div></div>`;const b=modal.querySelector('.sheet button');if(b)b.focus({preventScroll:true})};
+const closeSheet=()=>{modal.innerHTML=''};
+const ask=(t,m,a,p,y)=>openSheet(`<h3>${t}</h3><p>${esc(m)}</p><div class=sa><button class=btn2 data-act=close>Vazgeç</button><button class=ng data-act=${a} data-p=${p}>${y}</button></div>`);
+function openPage(p){
+  const g=S.pages[p],m=maxPage(S);
+  if(!g){openSheet(`<h3>${p}. sayfa</h3><p class=gd>${esc(plabel(p))}</p><p>Bu sayfa henüz ezberlenmedi.${m<S.set.total?' Sıradaki dersin '+(m+1)+'. sayfa.':''}</p><div class=sa><button class=btn data-act=close>Kapat</button></div>`);return}
+  const due=g.in?null:(stageDue(S,g)||g.q||nextFor(g));
+  const rows=[['Aşama',g.in?`Yoğun tekrar, ${g.in.d}. gün (${g.in.n}/${S.set.inten[g.in.d-1]})`:g.s<5?SN[g.s]+' tekrarını bekliyor':'3 aylık tekrarda, son aşama'],['Sonraki tekrar',g.in?'Yoğun tekrar bitince yarı haftalık':fDate(due)+', '+rel(due)],['Ezber',g.pr?'Uygulamadan önce':g.d?fDate(g.d):'—'],['Son tekrar',g.lr?fDate(g.lr):'—'],['Tekrar sayısı',String(g.c)],['Zayıf',g.wk?g.wk+' kez, şu an '+g.w+'/'+S.set.weakLimit:'hiç']];
+  openSheet(`<h3>${p}. sayfa</h3><p class=gd>${esc(plabel(p))}</p><dl class=dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><div class=sa>${g.in?'':`<button class=ng data-act=p-weak data-p=${p}>Zayıf işaretle</button><button class=btn2 data-act=p-inten data-p=${p}>Yoğun tekrara al</button>`}${p===m?`<button class=ng data-act=p-del data-p=${p}>Ezberi geri al</button>`:''}<button class=btn data-act=close>Kapat</button></div>`);
+}
+
+function vPlan(){
+  const s=S.set,c=S.cyc,f=simulate(S,T,14,Date.now()),wd=DAYS[s.weekly],od=DAYS[s.days.find(d=>d!==s.weekly)];
+  const cyc=[['Aylık',cDate(S,'m',c.m+1),(c.m+1)%3?'2 haftalık tekrarı geçenler '+s.mSpread+' güne bölünür':'3 aylık tekrarla aynı gün, ona katılır'],['2 aylık',cDate(S,'b',c.b+1),(c.b+1)%3?'Aylık tekrarı geçenler '+s.bSpread+' güne bölünür':'3 aylık tekrarla aynı gün, ona katılır'],['3 aylık',cDate(S,'q',c.q+1),'Bütün ezber, günde '+s.qPerDay+' sayfa'+(s.qPause?'; bitene kadar yeni ders yok':'')]];
+  const rules=[
+    `<b>Yarı haftalık:</b> ${od} ve ${wd} günleri, son tekrar gününden beri ezberlenen sayfalar.`,
+    `<b>Haftalık:</b> ${wd} günü, yarı haftalık tekrarı geçen sayfalar. Böylece son 7 günün bütün ezberi okunur.`,
+    `<b>2 haftalık:</b> yine ${wd} günü, bir önceki haftanın ezberi de eklenir.`,
+    `<b>Aylık:</b> her ayın 1'inde başlar; 2 haftalık tekrarı geçen sayfalar ${s.mSpread} güne bölünür.`,
+    `<b>2 aylık:</b> iki ayda bir, ayın 1'inde başlar; aylık tekrarı geçenler ${s.bSpread} güne bölünür.`,
+    `<b>3 aylık:</b> üç ayda bir, ayın 1'inde bütün ezber baştan sona okunur, günde ${s.qPerDay} sayfa${s.qPause?'; bitince yeni derslere devam edilir':''}. Hafızlık bitene kadar sürer.`,
+    `<b>Zayıf sayfa:</b> sonraki aşamaya geçmez, yarı haftalığa döner. ${s.weakLimit}. dönüşte 3 gün yoğun tekrara girer: ${s.inten.join(', ')} okuma; ilk ara ${fMin(s.gap)}, sonra her ara bir öncekinin ${dec(s.mult)} katı.`
+  ];
+  return `<div class=plan><div><section class=panel><h3>Sıradaki büyük tekrarlar</h3><ul class="list cyc">${cyc.map(r=>`<li><b>${r[0]}</b><span>${fDate(r[1])} · ${rel(r[1])}</span><small>${esc(r[2])}</small></li>`).join('')}</ul></section><section class=panel><h3>Tekrar düzeni</h3><ol class=rules>${rules.map(x=>'<li>'+x+'</li>').join('')}</ol></section></div><div><section class=panel><h3>14 günlük plan</h3><p class=gd>Her ders ve tekrarın zamanında yapılıp sağlam geçtiği varsayılarak hesaplanır.</p>${fcList(f)}</section></div></div>`;
+}
+
+const SPEC={target:[1,20,1],mSpread:[1,28,1],bSpread:[1,28,1],qPerDay:[1,60,1],weakLimit:[1,9,1],i0:[1,10,1],i1:[1,10,1],i2:[1,10,1],gap:[5,120,5],mult:[1,5,.5]};
+const isI=k=>/^i\d$/.test(k);
+function bump(k,dir){const [a,b,st]=SPEC[k],cur=isI(k)?S.set.inten[+k[1]]:S.set[k],v=Math.min(b,Math.max(a,Math.round((cur+dir*st)*10)/10));if(isI(k))S.set.inten[+k[1]]=v;else S.set[k]=v}
+const stp=(k,l,v)=>`<div class=srow><span>${l}</span><div class=stp><button data-act=dec data-k=${k} aria-label="${l}: azalt">−</button><output>${v}</output><button data-act=inc data-k=${k} aria-label="${l}: artır">+</button></div></div>`;
+const tgl=(k,l,sub)=>{const on=!!S.set[k];return `<button class=setrow data-act=tgl data-k=${k} role=switch aria-checked=${on}><span>${l}${sub?'<small>'+sub+'</small>':''}</span><i class="tgl${on?' on':''}" aria-hidden=true><b></b></i></button>`};
+function vSet(){
+  const s=S.set,m=maxPage(S),gs=[];for(let n=1;n<Math.max(...s.inten);n++)gs.push(fMin(iGap(S,n)));
+  return `<div class=sets>
+<section class=panel><h3>Ders</h3>${stp('target','Günlük hedef',s.target+' sayfa')}${tgl('rest','Tekrar günlerinde yeni ders verme','Önerilen')}</section>
+<section class=panel><h3>Tekrar günleri</h3><span class=lbl>Yarı haftalık tekrar günleri</span><div class=days>${dayChips(s,'s-day')}</div><p class=hint>${gapHint(s.days)}</p><span class="lbl sp">Haftalık ve 2 haftalık tekrar günü</span><div class=chips>${wChips(s,'s-wday')}</div></section>
+<section class=panel><h3>Aylık, 2 aylık, 3 aylık</h3><p class=hint>Üçü de ayın 1'inde başlar.</p>${stp('mSpread','Aylık tekrar',s.mSpread+' güne')}${stp('bSpread','2 aylık tekrar',s.bSpread+' güne')}${stp('qPerDay','3 aylık tekrarda günde',s.qPerDay+' sayfa')}${tgl('qPause','3 aylık tekrar bitene kadar yeni ders verme','')}</section>
+<section class=panel><h3>Zayıf sayfalar</h3>${stp('weakLimit','Yoğun tekrar için zayıf sayısı',s.weakLimit+' kez')}${stp('i0','Yoğun tekrar 1. gün',s.inten[0]+' okuma')}${stp('i1','2. gün',s.inten[1]+' okuma')}${stp('i2','3. gün',s.inten[2]+' okuma')}${stp('gap','İlk ara',s.gap+' dk')}${stp('mult','Her ara bir öncekinin',dec(s.mult)+' katı')}<p class=hint>Aralar: ${gs.join(' → ')}</p></section>
+<section class=panel><h3>Bildirimler</h3>${tgl('notif','Günlük hatırlatma','Günün ders ve tekrar sayısı')}<div class=srow><label for=s-time>Hatırlatma saati</label><input id=s-time type=time value=${s.time}></div>${tgl('notifInt','Yoğun tekrar hatırlatmaları','Her okumanın vakti gelince')}<button class="btn2 wide" data-act=perm>Bildirim izni iste</button><p class=hint>${LN()?'Hatırlatmalar telefonun bildirimleri olarak gelir.':'Bu sayfada hatırlatmalar yalnızca uygulama açıkken sesli uyarı olarak çalışır. Telefona uygulama olarak kurulunca kapalıyken de bildirim gelir.'}</p></section>
+<section class=panel><h3>Mushaf</h3><div class=chips><button class=chip data-act=s-total data-d=604 aria-pressed=${s.total===604}>604 sayfa</button><button class=chip data-act=s-total data-d=600 aria-pressed=${s.total===600}${m>600?' disabled':''}>600 sayfa</button></div><p class=hint>${s.total===604?'Fâtiha 1. sayfada; 1. cüz 21, 30. cüz 23 sayfa.':'Her cüz tam 20 sayfa.'}</p></section>
+<section class=panel><h3>Kayıt ve yedek</h3><p class=hint>${demo?'Örnek veriler kaydedilmez.':cloud?'Kayıtların bu cihazda ve Claude hesabında saklanıyor.':'Kayıtların yalnızca bu cihazda saklanıyor; ara sıra yedek al.'}</p><div class=sa><button class=btn2 data-act=copy>Yedeği kopyala</button><button class=btn2 data-act=restore>Yedekten geri yükle</button></div><button class="ng wide" data-act=reset>Her şeyi sıfırla</button></section>
+<p class=foot>Sıralı Hafızlık · SRA Atölye · Başlangıç ${fDate(S.start)}</p>
+</div>`;
+}
+
+const LN=()=>{const c=window.Capacitor;return window.SIRALI_LN||c&&c.Plugins&&c.Plugins.LocalNotifications||null};
+function askPerm(){
+  const ln=LN();
+  if(ln)return ln.requestPermissions().then(r=>!!r&&r.display==='granted',()=>false);
+  try{if(window.Notification&&Notification.requestPermission)return Promise.resolve(Notification.requestPermission()).then(x=>x==='granted',()=>false)}catch(e){}
+  return Promise.resolve(false);
+}
+function nList(){
+  const out=[];if(!S||demo)return out;const now=Date.now();
+  if(S.set.notif){const [h,m]=S.set.time.split(':').map(Number);simulate(S,T,8,now).forEach((d,i)=>{const at=parseKey(d.day);at.setHours(h,m,0,0);if(at.getTime()>now){const p=parts(d);out.push({id:100+i,at:at.getTime(),title:kind(d),body:p.length?'Bugün '+p.join(', ')+'.':'Bugün planlı ders ya da tekrar yok.'})}})}
+  if(S.set.notifInt){let i=0;for(const k in S.pages){const g=S.pages[k];if(!g.in)continue;const st=iState(S,g,T,now);if(st.st==='wait')out.push({id:300+i++,at:st.at,title:'Yoğun tekrar vakti',body:k+'. sayfa, '+g.in.d+'. gün '+(g.in.n+1)+'. okuma'})}}
+  return out;
+}
+function queueNotif(){clearTimeout(notifT);notifT=setTimeout(nSync,700)}
+async function nSync(){
+  const list=nList(),ln=LN();
+  if(ln){try{const p=await ln.getPending();if(p&&p.notifications&&p.notifications.length)await ln.cancel({notifications:p.notifications.map(n=>({id:n.id}))});if(list.length)await ln.schedule({notifications:list.map(n=>({id:n.id,title:n.title,body:n.body,schedule:{at:new Date(n.at),allowWhileIdle:true}}))})}catch(e){}return}
+  timers.forEach(clearTimeout);timers=[];
+  for(const n of list){const ms=n.at-Date.now();if(ms>0&&ms<30*36e5)timers.push(setTimeout(()=>fire(n),ms))}
+}
+function fire(n){chime();try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}try{if(window.Notification&&Notification.permission==='granted')new Notification(n.title,{body:n.body})}catch(e){}if(S)render();toast(n.title+': '+n.body)}
+function unlock(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){}}
+function chime(){if(!AC)return;try{const t0=AC.currentTime;[659.3,987.8].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t0+i*.2;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.22,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.9);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+1)})}catch(e){}}
+
+const keep=()=>{undo.push(JSON.stringify(S));if(undo.length>15)undo.shift()};
+function commit(msg,canUndo){save();render();queueNotif();if(msg)toast(msg,canUndo)}
+function toast(msg,canUndo){toastEl.innerHTML='<span>'+esc(msg)+'</span>'+(canUndo&&undo.length?'<button data-act=undo>Geri al</button>':'');toastEl.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove('on'),5500)}
+function obBump(k,dir){if(k==='prior')ob.prior=Math.max(0,Math.min(604,ob.prior+dir));else ob.target=Math.max(1,Math.min(20,ob.target+dir));render()}
+function startApp(){unlock();const pp=askPerm(),st=newState({prior:ob.prior,target:ob.target,days:ob.days,weekly:ob.weekly,rest:ob.rest,start:T});processCycles(st,T);S=st;demo=false;later=null;view='bugun';undo=[];save();render();scrollTo(0,0);pp.then(queueNotif)}
+function copyBackup(){
+  const txt=JSON.stringify(S,rpl),show=()=>{openSheet(`<h3>Yedek metni</h3><p class=gd>Kopyalama izni alınamadı. Metnin tamamını seçip kopyala ve güvenli bir yere yapıştır.</p><textarea id=bk readonly>${esc(txt)}</textarea><div class=sa><button class=btn data-act=close>Kapat</button></div>`);const x=$('#bk');if(x){x.focus();x.select()}};
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Yedek kopyalandı. Notlarına ya da kendine bir mesaja yapıştırıp sakla.'),show)}catch(e){show()}
+}
+function restoreDo(){let o=null;try{o=sanitize(JSON.parse($('#rs').value))}catch(e){}if(!o){$('#rserr').textContent='Bu metin geçerli bir Sıralı Hafızlık yedeği değil.';return}if(S&&!demo)keep();S=o;demo=false;closeSheet();commit('Yedek yüklendi.',1)}
+const ACT={
+  tab:k=>{view=k;closeSheet();render();scrollTo(0,0)},
+  'ob-inc':k=>obBump(k,1),'ob-dec':k=>obBump(k,-1),
+  'ob-day':(k,p,d)=>{pickDay(ob,d);render()},
+  'ob-wday':(k,p,d)=>{ob.weekly=d;render()},
+  'ob-tgl':()=>{ob.rest=!ob.rest;render()},
+  'ob-start':startApp,
+  demo:()=>{S=makeDemo(T,Date.now());demo=true;view='bugun';undo=[];render();scrollTo(0,0)},
+  'demo-exit':()=>{S=later;later=null;demo=false;undo=[];ob=defOb();view='bugun';render();scrollTo(0,0);queueNotif()},
+  learn:(k,p)=>{if(p!==maxPage(S)+1)return;keep();addPage(S,p,T);commit((p===1?'Fâtiha':p+'. sayfa')+' ezberlendi.',1)},
+  extra:()=>{keep();S.ex={k:T,n:(S.ex&&S.ex.k===T?S.ex.n:0)+1};commit('Bugüne bir ders eklendi.',1)},
+  good:(k,p)=>{keep();markGood(S,p,T);commit(p+'. sayfa sağlam.',1)},
+  weak:(k,p)=>{keep();const went=markWeak(S,p,T),g=S.pages[p];commit(went?p+'. sayfa '+S.set.weakLimit+'. kez zayıf: 3 günlük yoğun tekrara alındı.':p+'. sayfa yarı haftalığa döndü, zayıf '+g.w+'/'+S.set.weakLimit+'.',1)},
+  rep:(k,p)=>{keep();iRep(S,p,T,Date.now());const g=S.pages[p];commit(g.in?p+'. sayfa: '+g.in.n+'/'+S.set.inten[g.in.d-1]+' okundu.':p+'. sayfanın yoğun tekrarı bitti, yarı haftalıktan devam eder.',1)},
+  undo:()=>{if(!undo.length)return;S=JSON.parse(undo.pop());commit('Geri alındı.')},
+  page:(k,p)=>openPage(p),
+  close:closeSheet,
+  'p-weak':(k,p)=>{closeSheet();ACT.weak(k,p)},
+  'p-inten':(k,p)=>{closeSheet();keep();iStart(S,p);commit(p+'. sayfa yoğun tekrara alındı.',1)},
+  'p-del':(k,p)=>ask('Ezberi geri al',p+'. sayfa ezberlenmemiş sayılır ve tekrarlardan çıkar.','p-del-yes',p,'Geri al'),
+  'p-del-yes':(k,p)=>{closeSheet();if(p!==maxPage(S))return;keep();delete S.pages[p];commit(p+'. sayfanın ezberi geri alındı.',1)},
+  inc:k=>{bump(k,1);commit()},
+  dec:k=>{bump(k,-1);commit()},
+  tgl:k=>{S.set[k]=!S.set[k];if(S.set[k]&&(k==='notif'||k==='notifInt'))askPerm();commit()},
+  's-day':(k,p,d)=>{pickDay(S.set,d);commit()},
+  's-wday':(k,p,d)=>{S.set.weekly=d;commit()},
+  's-total':(k,p,d)=>{if(maxPage(S)>d)return;S.set.total=d;commit()},
+  perm:()=>{askPerm().then(ok=>toast(ok?'Bildirim izni verildi.':'Bildirim izni alınamadı; uygulama açıkken sesli uyarı verilir.'))},
+  copy:copyBackup,
+  restore:()=>openSheet(`<h3>Yedekten geri yükle</h3><p class=gd>Kopyaladığın yedek metnini buraya yapıştır. Şu anki kayıtların yerine geçer.</p><textarea id=rs aria-label="Yedek metni"></textarea><p class=err id=rserr></p><div class=sa><button class=btn2 data-act=close>Vazgeç</button><button class=btn data-act=restore-yes>Yükle</button></div>`),
+  'restore-yes':restoreDo,
+  reset:()=>ask('Her şeyi sıfırla','Bütün ezber ve tekrar kayıtların silinir. İstersen önce yedeği kopyala.','reset-yes',0,'Sıfırla'),
+  'reset-yes':()=>{closeSheet();if(!demo){try{localStorage.removeItem(LS)}catch(e){}if(dbRef)dbRef.delete().catch(()=>{})}S=null;demo=false;later=null;undo=[];ob=defOb();view='bugun';render();nSync();scrollTo(0,0)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a==='ovclose'){if(e.target===b)closeSheet();return}unlock();const f=ACT[a];if(f)f(b.dataset.k,+b.dataset.p,+b.dataset.d)});
+document.addEventListener('input',e=>{if(e.target.id==='ob-prior'){ob.prior=Math.max(0,Math.min(604,Math.round(+e.target.value)||0));const h=$('#ob-hint');if(h)h.textContent=obHint()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='ob-prior')t.value=ob.prior;if(t.id==='s-time'&&S&&/^\d{2}:\d{2}$/.test(t.value)){S.set.time=t.value;save();queueNotif()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.innerHTML)closeSheet()});
+function tick(force){
+  const t=todayKey();
+  if(force===true||t!==T){if(S)render();else hdr();queueNotif();return}
+  let flip=false;
+  for(const el of document.querySelectorAll('[data-at]')){const ms=+el.dataset.at-Date.now();if(ms<=0)flip=true;else el.textContent=fMin(Math.ceil(ms/6e4))+' sonra'}
+  if(flip)render();
+}
+function boot(data){const d=data||{};S=sanitize(d.S)||sanitize(lsGet());if(d.view)view=d.view;render();queueNotif();dbInit()}
+const HOT=window.claude&&window.claude.hot;
+try{if(HOT&&HOT.snapshot)HOT.snapshot(()=>({S:demo?null:S,view}))}catch(e){}
+if(HOT&&HOT.ready)HOT.ready(boot);else boot(HOT&&HOT.data);
+setInterval(tick,15000);
+// Telefon uygulamasında native.js bunları çağırır: geri tuşu, arka plana geçerken kayıt, geri gelince yenileme.
+window.siraliBack=()=>{if(modal.innerHTML){closeSheet();return true}if(S&&view!=='bugun'){view='bugun';render();scrollTo(0,0);return true}return false};
+window.siraliSave=()=>{if(saveT){clearTimeout(saveT);saveT=0}if(S&&!demo)lsPut()};
+window.siraliResume=()=>tick(true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(saveT){clearTimeout(saveT);dbPush()}}else tick(true)});
+}
+</script>
+</body>
+</html>
